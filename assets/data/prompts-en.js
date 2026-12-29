@@ -1,3 +1,4 @@
+import {applyWorkedExamples} from './prompt-worked-examples.js';
 import {prompts as frenchPrompts} from './prompts.js';
 import design from './prompt-english/design.js';
 import coding from './prompt-english/vibe-coding.js';
@@ -83,3 +84,5 @@ for(const p of prompts){
  const ranked=prompts.filter(q=>q.id!==p.id).map(q=>({q,score:(q.category===p.category?10:0)+q.tags.filter(t=>p.tags.includes(t)).length})).sort((a,b)=>b.score-a.score);
  p.relatedPromptIds=ranked.slice(0,3).map(item=>item.q.id);
 }
+
+applyWorkedExamples(prompts, 'en');

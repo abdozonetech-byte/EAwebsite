@@ -3,7 +3,7 @@ import { readState,stateQuery,filterPrompts,customize,readFavorites,saveFavorite
 import { card,categoryName } from './prompt-library-render.js?v=20261228-index';
 const language=document.documentElement.lang==='fr'?'fr':'en',base=libraryBase(language),choose=(en,fr)=>language==='fr'?fr:en;
 const {categories,models}=registryFor(language);
-const {prompts}=await import('../data/prompt-index-'+language+'.js?v=20261228-index');
+const {prompts}=await import('../data/prompt-index-'+language+'.js?v=20261229');
 const $=id=>document.getElementById(id),catalog=document.querySelector('[data-library]');
 function syncLanguageLinks(){document.querySelectorAll('[data-pl-language-link]').forEach(link=>{link.search='';});}
 const menu=document.querySelector('[data-shell-menu]');function menuLabel(){if(menu&&language==='en')menu.setAttribute('aria-label',menu.getAttribute('aria-expanded')==='true'?'Close menu':'Open menu');}menuLabel();menu?.addEventListener('click',menuLabel);window.addEventListener('resize',menuLabel);
@@ -63,11 +63,19 @@ if(catalog){
 }
 mobileFilters.addEventListener('change',syncFilterDrawerMode);
 syncFilterDrawerMode();
-async function copy(text,button){
+// Values stay in the editor. Report only registry metadata after a successful action.
+function recordPrompt(action, item, variant) {
+  if (!item) return;
+  window.trackEvent?.(action, {prompt_id:item.id, prompt_category:item.category, language, variant});
+}
+async function copy(text,button,item=prompt){
   const label=button.querySelector('[data-copy-label]'),originalLabel=label?.textContent||button.textContent;
   const setLabel=value=>{if(label)label.textContent=value;else button.textContent=value;};
   const done=await copyText(text,{clipboard:navigator.clipboard,document,restoreFocus:()=>button.focus({preventScroll:true})});
-  if(done){notify(choose("Text copied. Review it before use.","Texte copié. Vérifiez-le avant utilisation."));button.classList.add('pl-copied');setTimeout(()=>button.classList.remove('pl-copied'),1400);}
+  if(done){
+    const variant=button.id==='pl-copy-example'?'example':button.id==='pl-copy-customized'&&text!==item.prompt?'customized':'original';
+    recordPrompt('prompt_copy',item,variant);
+    notify(choose("Text copied. Review it before use.","Texte copié. Vérifiez-le avant utilisation."));button.classList.add('pl-copied');setTimeout(()=>button.classList.remove('pl-copied'),1400);}
   else{const dialog=$('pl-copy-dialog');$('pl-copy-fallback').value=text;dialog.showModal();$('pl-copy-fallback').focus();$('pl-copy-fallback').select();notify(choose("Automatic copying is unavailable. The text is ready for manual copy.","Copie automatique indisponible. Le texte est prêt pour une copie manuelle."));}
   setLabel(originalLabel);
 }
@@ -79,7 +87,7 @@ async function fullPrompt(id){
   if(prompt?.id===id)return prompt;
   if(!prompts.some(p=>p.id===id))throw new Error(choose("Prompt not found.","Prompt introuvable."));
   if(!fullPromptCache.has(id))fullPromptCache.set(id,(async()=>{
-    const response=await fetch(`/assets/data/prompt-details/${language}/${encodeURIComponent(id)}.json?v=20261228-index`,{credentials:'omit'});
+    const response=await fetch(`/assets/data/prompt-details/${language}/${encodeURIComponent(id)}.json?v=20261229`,{credentials:'omit'});
     if(!response.ok)throw new Error(choose("Unable to load the prompt. Open its detail page to read and copy the text.","Chargement impossible. Ouvrez la page de détail pour lire et copier le texte."));
     const data=await response.json();if(data.id!==id||typeof data.prompt!=='string')throw new Error(choose("Invalid content.","Contenu invalide."));return data;
   })().catch(error=>{fullPromptCache.delete(id);throw error;}));
@@ -109,10 +117,43 @@ document.addEventListener('click',event=>{
  }
 });
 let values={};
+if (prompt) {
+  const fields = [...document.querySelectorAll('[data-variable]')].map(input => {
+    // A single-line control silently removes paragraph breaks from pasted drafts.
+    const field=document.createElement('textarea');
+    for (const name of ['id','data-variable','maxlength','autocomplete','placeholder']) {
+      field.setAttribute(name,input.getAttribute(name));
+    }
+    field.rows=2;
+    field.value=input.value;
+    values[field.dataset.variable]=field.value;
+    input.replaceWith(field);
+    return field;
+  });
+  const sample=$('pl-load-example');
+  if (sample) {
+    const inputs=JSON.parse(sample.dataset.inputs);
+    sample.hidden=false;
+    sample.addEventListener('click',()=>{
+      const empty=fields.filter(field=>!field.value.trim());
+      if (!empty.length) {
+        notify(choose('All fields contain text. Clear a field to try the sample.','Tous les champs sont remplis. Videz un champ pour essayer l’exemple.'));
+        return;
+      }
+      for (const field of empty) {
+        const key=field.dataset.variable;
+        field.value=values[key]=inputs[key];
+      }
+      updateCustomized();
+      empty[0].focus();
+      recordPrompt('prompt_sample_use',prompt,'sample');
+    });
+  }
+}
 function updateCustomized(){const complete=prompt.variables.filter(key=>String(values[key]||'').trim()).length;$('pl-customized').textContent=customize(prompt.prompt,values);$('pl-variable-status').textContent=`${complete}/${prompt.variables.length} ${choose('variables completed','variables complétées')}${complete<prompt.variables.length?choose(' · Empty fields retain their placeholders.',' · Les champs vides conservent leur emplacement.'):''}`;}
 document.addEventListener('click',async event=>{
   const button=event.target.closest('button');if(!button)return;
-  if(button.hasAttribute('data-copy')){button.disabled=true;const label=button.querySelector('[data-copy-label]'),oldLabel=label?.textContent||button.textContent,setLabel=value=>{if(label)label.textContent=value;else button.textContent=value;};setLabel(choose('Loading…','Chargement…'));try{const p=await fullPrompt(button.dataset.copy);setLabel(oldLabel);button.disabled=false;await copy(p.prompt,button);}catch(error){notify(error.message);}finally{setLabel(oldLabel);button.disabled=false;}return;}
+  if(button.hasAttribute('data-copy')){button.disabled=true;const label=button.querySelector('[data-copy-label]'),oldLabel=label?.textContent||button.textContent,setLabel=value=>{if(label)label.textContent=value;else button.textContent=value;};setLabel(choose('Loading…','Chargement…'));try{const p=await fullPrompt(button.dataset.copy);setLabel(oldLabel);button.disabled=false;await copy(p.prompt,button,p);}catch(error){notify(error.message);}finally{setLabel(oldLabel);button.disabled=false;}return;}
   if(button.hasAttribute('data-favorite')){const id=button.dataset.favorite;if(!prompts.some(p=>p.id===id))return;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];const saved=saveFavorites(storage,favorites);if(catalog&&state.fav){render();$('pl-favorites').focus({preventScroll:true});}else syncFavorites();notify(saved?choose("Favourites updated on this device.","Favoris mis à jour sur cet appareil."):choose("Storage unavailable: favourites last only for this visit.","Stockage indisponible : favoris conservés seulement pour cette visite."));return;}
   if(catalog){
     if(button.hasAttribute('data-category')){state.category=button.dataset.category;state.page=1;render(true);}
