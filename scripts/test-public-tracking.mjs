@@ -41,3 +41,10 @@ for(const [slug,anchor]of [['consultant-marketing-digital-casablanca','livrables
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
 }
 console.log('PASS public tracking: conservative AI attribution, private/local exclusion, duplicate loading guard, trailing slash pages and English diagnostic CTA. No network requests.');
+
+const privateTest=setup('https://elboubakry.com/prompts/?q=secretDraft#private','https://example.org/?address=private');
+privateTest.handlers.click({target:{closest:()=>({...link,textContent:'person@example.org',getAttribute:k=>k==='href'?'mailto:person@example.org?body=secretDraft':null})}});
+privateTest.handlers.click({target:{closest:()=>({...link,textContent:'+212600000000',getAttribute:k=>k==='href'?'https://wa.me/212600000000?text=secretDraft':null})}});
+assert(!/secretDraft|private|person@|212600000000/.test(JSON.stringify(privateTest.events)));
+assert(privateTest.events.some(e=>e[1]==='whatsapp_click'));
+assert(!privateTest.events.some(e=>e[1]==='generate_lead'));

@@ -151,7 +151,13 @@
         signal: controller.signal
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.ok === false) throw new Error(result.message || 'Lead submission failed.');
+      // /api/leads distinguishes a new row (201) from a duplicate (200).
+      // A challenge page or malformed 2xx response must never count as an enquiry.
+      const created = response.status === 201 && result?.duplicate !== true;
+      const duplicate = response.status === 200 && result?.duplicate === true;
+      if (!response.ok || result?.ok !== true || !(created || duplicate)) {
+        throw new Error('Lead submission was not confirmed.');
+      }
       return result;
     } finally {
       window.clearTimeout(timeout);
@@ -221,7 +227,16 @@
     statusBox.className = 'form-status';
 
     try {
-      await sendLead(payload);
+      const result = await sendLead(payload);
+      if (result.duplicate) {
+        // Keep the normal confirmation journey without arming any conversion fallback.
+        try {
+          sessionStorage.removeItem('lead_submitted');
+          sessionStorage.removeItem('lead_conversion_recorded');
+        } catch (_) {}
+        window.location.href = english ? '/en/thank-you/' : '/merci/';
+        return;
+      }
       // Record only server-confirmed leads, before the redirect can be interrupted.
       try {
         if (typeof window.trackEvent === 'function') {
@@ -245,6 +260,8 @@
       submitButton.querySelector('span').textContent = originalLabel;
       statusBox.textContent = t('Une erreur est survenue. Veuillez réessayer ou me contacter sur WhatsApp.');
       statusBox.className = 'form-status error';
+      statusBox.setAttribute('tabindex','-1');
+      statusBox.focus();
     }
   });
 })();

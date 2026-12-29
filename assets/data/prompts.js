@@ -1,3 +1,4 @@
+import {applyWorkedExamples} from './prompt-worked-examples.js';
 import {communityPrompts} from './prompt-community.js';
 import {phase5Fr} from './prompt-phase5.js';
 import {extendCompatibility} from './prompt-compatibility.js';
@@ -79,3 +80,5 @@ for(const p of prompts){
  const followUp=practicalFollowUps[p.id];
  p.relatedPromptIds=followUp?[followUp,...related.filter(id=>id!==followUp).slice(0,2)]:related.slice(0,3);
 }
+
+applyWorkedExamples(prompts, 'fr');

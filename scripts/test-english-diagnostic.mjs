@@ -32,7 +32,7 @@ assert(thanks.includes('content="noindex,follow"'));assert(thanks.includes('lang
 assert(!read('sitemap.xml').includes('<loc>https://elboubakry.com/en/thank-you/</loc>'));
 assert(read('_headers').includes('/en/thank-you/\n  X-Robots-Tag: noindex'));
 // Run the real browser script in an isolated DOM with mocked fetch, no network.
-function setup(lang='en',result={ok:true,json:async()=>({ok:true})}){
+function setup(lang='en',result={ok:true,status:201,json:async()=>({ok:true})}){
  const nodes={},requests=[],events=[],timers=[];let focused='';
  const element=(id,tagName='INPUT')=>nodes[id]={id,tagName,value:'',textContent:'',disabled:false,className:'',attrs:{},handlers:{},setAttribute(k,v){this.attrs[k]=v;},focus(){focused=id;},addEventListener(k,fn){this.handlers[k]=fn;}};
  for(const field of ['name','phone','email','sector']){element(field,field==='sector'?'SELECT':'INPUT');element(field+'-error');}
@@ -43,7 +43,7 @@ function setup(lang='en',result={ok:true,json:async()=>({ok:true})}){
  const document={documentElement:{lang,scrollHeight:1000,classList:{add(){}}},getElementById:id=>nodes[id],querySelector:()=>null,querySelectorAll:()=>[],referrer:''};
  const window={innerHeight:800,scrollY:0,addEventListener(){},location:{href:'https://elboubakry.com'+(lang==='en'?'/en/diagnostic/':'/reserver-diagnostic/'),search:'?utm_source=google&utm_campaign=diagnostic'},setTimeout(fn,ms){timers.push({fn,ms});return 1;},clearTimeout(){},trackEvent:(...args)=>events.push(args)};
  const fetch=async(url,options)=>{requests.push({url,options});return typeof result==='function'?result():result;};
- vm.runInNewContext(script,{document,window,URLSearchParams,AbortController,Date,fetch,sessionStorage:{setItem:(k,v)=>storage.set(k,v)},console:{warn(){},error(){}}});
+ vm.runInNewContext(script,{document,window,URLSearchParams,AbortController,Date,fetch,sessionStorage:{setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},console:{warn(){},error(){}}});
  const valid=()=>{Object.assign(nodes.name,{value:'Example Business'});nodes.phone.value='06 12 34 56 78';nodes.sector.value='Services locaux';nodes.name.handlers.input();};
  return {nodes,form,status,button,label,storage,events,requests,window,timers,valid,focused:()=>focused,submit:()=>form.handlers.submit({preventDefault(){}})};
 }
@@ -57,8 +57,14 @@ for(const lang of ['en','fr']){
 }
 for(const phone of ['07 12 34 56 78','+212 6 12 34 56 78','212612345678']){const test=setup();test.valid();test.nodes.phone.value=phone;await test.submit();assert.equal(test.requests.length,1);assert(!leadPayload(JSON.parse(test.requests[0].options.body)).error);}
 const trap=setup();trap.valid();trap.form.elements.contact_url_check.value='spam';await trap.submit();assert.equal(trap.requests.length,0);
-for(const response of [{ok:false,json:async()=>({ok:false})},{ok:true,json:async()=>({ok:false})},()=>{throw Error('Network failed');}]){const test=setup('en',response);test.valid();await test.submit();assert.equal(test.requests.length,1);assert.equal(test.button.disabled,false);assert.equal(test.label.textContent,'Request my free diagnostic');assert(test.status.textContent.startsWith('Your request could not be sent'));assert(!test.storage.has('lead_submitted'));assert.equal(test.events.length,0);assert(test.window.location.href.startsWith('https:'));}
-let resolve;const pending=setup('en',()=>new Promise(r=>{resolve=r;}));pending.valid();const first=pending.submit();assert.equal(pending.button.disabled,true);assert.equal(pending.label.textContent,'Sending...');await pending.submit();assert.equal(pending.requests.length,1);resolve({ok:true,json:async()=>({ok:true})});await first;
+for(const lang of ['fr','en']){
+ const duplicate=setup(lang,{ok:true,status:200,json:async()=>({ok:true,duplicate:true})});
+ duplicate.valid();duplicate.storage.set('lead_submitted','true');await duplicate.submit();
+ assert.equal(duplicate.events.length,0);assert(!duplicate.storage.has('lead_submitted'));
+ assert.equal(duplicate.window.location.href,lang==='en'?'/en/thank-you/':'/merci/');
+}
+for(const response of [{ok:true,status:201,json:async()=>({})},{ok:true,status:200,json:async()=>({ok:true})},{ok:true,status:202,json:async()=>({ok:true})},{ok:true,status:201,json:async()=>{throw Error('HTML challenge')}},{ok:false,json:async()=>({ok:false})},{ok:true,json:async()=>({ok:false})},()=>{throw Error('Network failed');}]){const test=setup('en',response);test.valid();await test.submit();assert.equal(test.requests.length,1);assert.equal(test.button.disabled,false);assert.equal(test.label.textContent,'Request my free diagnostic');assert(test.status.textContent.startsWith('Your request could not be sent'));assert(!test.storage.has('lead_submitted'));assert.equal(test.events.length,0);assert(test.window.location.href.startsWith('https:'));}
+let resolve;const pending=setup('en',()=>new Promise(r=>{resolve=r;}));pending.valid();const first=pending.submit();assert.equal(pending.button.disabled,true);assert.equal(pending.label.textContent,'Sending...');await pending.submit();assert.equal(pending.requests.length,1);resolve({ok:true,status:201,json:async()=>({ok:true})});await first;
 // A direct visit to the confirmation page must not invent a conversion.
 for(const submitted of [false,true]){
  const storage=new Map(submitted?[['lead_submitted','true']]:[]),events=[];
