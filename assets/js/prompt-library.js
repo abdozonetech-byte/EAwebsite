@@ -3,8 +3,30 @@ import { readState,stateQuery,filterPrompts,customize,readFavorites,saveFavorite
 import { card,categoryName } from './prompt-library-render.js?v=20261228-index';
 const language=document.documentElement.lang==='fr'?'fr':'en',base=libraryBase(language),choose=(en,fr)=>language==='fr'?fr:en;
 const {categories,models}=registryFor(language);
-const {prompts}=await import('../data/prompt-index-'+language+'.js?v=20261229');
 const $=id=>document.getElementById(id),catalog=document.querySelector('[data-library]');
+// The static search form is already usable while the larger locale index downloads.
+const search=$('pl-search'),searchForm=$('pl-search-form');
+let searchSubmitted=false;
+function queueSearch(event){event.preventDefault();searchSubmitted=true;}
+if(catalog){
+  searchForm.addEventListener('submit',queueSearch);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.target.closest('input,textarea,select,[contenteditable="true"]')){
+      event.preventDefault();
+      search.focus();
+    }
+  });
+}
+const {prompts}=await import('../data/prompt-index-'+language+'.js?v=20261229').catch(error=>{
+  const status=$('pl-results-count')||$('pl-status');
+  if(status){
+    status.textContent=choose('Could not load the prompt index. Reload the page to try again.','Impossible de charger les prompts. Rechargez la page pour réessayer.');
+    status.classList.add('is-visible');
+  }
+  searchForm?.removeEventListener('submit',queueSearch);
+  throw error;
+});
+searchForm?.removeEventListener('submit',queueSearch);
 function syncLanguageLinks(){document.querySelectorAll('[data-pl-language-link]').forEach(link=>{link.search='';});}
 const menu=document.querySelector('[data-shell-menu]');function menuLabel(){if(menu&&language==='en')menu.setAttribute('aria-label',menu.getAttribute('aria-expanded')==='true'?'Close menu':'Open menu');}menuLabel();menu?.addEventListener('click',menuLabel);window.addEventListener('resize',menuLabel);
 let storage;try{storage=window.localStorage;}catch{storage=null;}
@@ -187,8 +209,13 @@ document.addEventListener('keydown',event=>{
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
  }
- if(catalog&&event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.target.closest('input,textarea,select,[contenteditable="true"]')){event.preventDefault();$('pl-search').focus();}
+
  const menu=document.querySelector('[data-shell-menu]');if(event.key==='Escape'&&menu?.getAttribute('aria-expanded')==='true'){menu.click();menu.focus();}
 });
-if(catalog)render();
+if(catalog){
+  const typed=Boolean(search.value||searchSubmitted);
+  if(typed){state.q=search.value.slice(0,200);state.page=1;}
+  render(typed);
+  if(searchSubmitted)announceResults();
+}
 syncFavorites();syncLanguageLinks();if(prompt)updateCustomized();

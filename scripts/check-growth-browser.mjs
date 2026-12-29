@@ -15,6 +15,8 @@ async function run(width,locale) {
   const context=await browser.newContext({viewport:{width,height:phone?830:950},hasTouch:width<1100,serviceWorkers:'block',reducedMotion:'reduce'});
   const calls=[],events=[];
   let mode='failure';
+  let releaseIndex;
+  const gate=new Promise(resolve=>{releaseIndex=resolve;});
   await context.exposeFunction('captureGrowthEvent',data=>events.push(data));
   await context.addInitScript(()=>{
     addEventListener('elboubakry:tracking',e=>window.captureGrowthEvent(e.detail));
@@ -33,6 +35,7 @@ async function run(width,locale) {
       return route.fulfill({status:201,json:{ok:true}});
     }
     if(req.method()!=='GET')return route.abort();
+    if(url.pathname.includes('/prompt-index-'))await gate;
     if(live)return route.continue();
     let file=path.join(root,url.pathname);
     if(url.pathname.endsWith('/'))file+='index.html';
@@ -62,9 +65,15 @@ async function run(width,locale) {
   try {
     await open(fr?'/':'/en/');
     await open(prefix);
-    await get('#pl-grid [data-copy]').first().waitFor();
+    // Hold the locale index until a real search has been submitted.
     await page.keyboard.press('/');
     assert(await get('#pl-search').evaluate(el=>document.activeElement===el));
+    await get('#pl-search').fill('email');
+    await page.keyboard.press('Enter');
+    releaseIndex();
+    await page.waitForURL(url=>url.searchParams.get('q')==='email');
+    await get('#pl-grid [data-copy="reecriture-email-professionnel"]').waitFor();
+    assert.equal(await get('#pl-search').inputValue(),'email');
     await get('#pl-search').fill('zznone3039');
     await page.keyboard.press('Enter');
     await get('.pl-empty [data-reset]').click();
@@ -135,7 +144,7 @@ async function run(width,locale) {
     assert(!JSON.stringify(events).includes('612345678'));
     report.actions.push({key,calls,events:events.map(e=>e.event)});
   }catch(err){report.errors.push([key,page.url(),String(err.stack).slice(0,650)]);}
-  finally{await context.close();}
+  finally{releaseIndex();await context.close();}
 }
 try {
   for(const width of [375,820,1440])await Promise.all(['fr','en'].map(lang=>run(width,lang)));
