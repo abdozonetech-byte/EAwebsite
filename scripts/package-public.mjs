@@ -6,7 +6,7 @@ const publicDirectories=['assets','insights','en','formations','ai','projets','s
 const publicFiles=fs.readdirSync('.').filter(file=>/\.(html|png|ico|svg|webmanifest)$/.test(file)||['_headers','_redirects','_routes.json','robots.txt','sitemap.xml','humans.txt','llms.txt'].includes(file));
 for(const name of [...publicDirectories,...publicFiles])fs.cpSync(name,path.join(output,name),{recursive:true});
 // Refresh immutable public entry points in the artifact without churning every generated source page.
-const revisions=new Map(['js/analytics.js','js/prompt-library.js','css/prompt-library.css','lead-page/reserver-diagnostic.js'].map(name=>{
+const revisions=new Map(['js/analytics.js','js/prompt-library.js','css/prompt-library.css','css/professional.css','lead-page/reserver-diagnostic.js'].map(name=>{
   const digest=createHash('sha256').update(fs.readFileSync(path.join(output,'assets',name))).digest('hex').slice(0,12);
   return ['/assets/'+name,digest];
 }));

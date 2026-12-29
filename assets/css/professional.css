@@ -148,3 +148,27 @@ main > .ea-insights-cta .ea-insights-kicker{justify-self:start}
 @media(min-width:992px){main > .ea-insights-cta{max-width:930px}}
 @media(min-width:1200px){main > .ea-insights-cta{max-width:1110px}}
 @media(min-width:1400px){main > .ea-insights-cta{max-width:1290px}}
+
+/* Decision guides in the existing service pages and articles */
+section.ea-brief {
+  margin: 32px auto; padding: clamp(20px,3vw,36px); min-width:0;
+  border:1px solid #dce5f4; border-radius:18px; background:#f6f9ff; color:#182641;
+  overflow-wrap:anywhere;
+}
+section.ea-brief-wide { width:min(1120px,92%); box-sizing:border-box }
+section.ea-brief h2,section.ea-brief h3 { margin:0 0 12px; line-height:1.24; color:#102044; font-size:clamp(22px,2vw,30px); letter-spacing:-.025em }
+section.ea-brief h3 { margin-top:22px; font-size:20px }
+section.ea-brief p,section.ea-brief li { font-size:16px; line-height:1.65; margin:0 0 12px; color:#31435e }
+section.ea-brief ul { list-style:disc; padding-left:20px; margin:16px 0 }
+section.ea-brief a { color:#134ec3; text-decoration:underline; text-underline-offset:3px }
+.ea-brief-actions { display:flex; flex-wrap:wrap; gap:10px; margin:20px 0 14px }
+section.ea-brief .ea-brief-actions a {
+  display:inline-flex; align-items:center; justify-content:center; text-align:center;
+  padding:11px 18px; border:1px solid #becfeb; border-radius:10px; background:#fff;
+  font-size:15px; font-weight:650; line-height:1.5; text-decoration:none;
+}
+section.ea-brief .ea-brief-actions a:first-child { color:#fff; background:#104fda; border-color:#104fda }
+section.ea-brief a:hover { text-decoration:underline }
+section.ea-brief a:focus-visible { outline:3px solid #163a80; outline-offset:4px }
+section.ea-brief .ea-brief-more { font-size:14px; margin:0 }
+@media(max-width:540px){.ea-brief-actions a{flex:1 1 100%}}

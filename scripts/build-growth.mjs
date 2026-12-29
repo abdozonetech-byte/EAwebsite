@@ -1,3 +1,4 @@
+import {decisions} from '../content/growth/decision-guides.mjs';
 import fs from 'node:fs';
 import {sectors} from '../content/growth/pages.mjs';
 const origin='https://elboubakry.com',date='2026-11-22';
@@ -70,10 +71,29 @@ console.log('Built four bilingual sector pages, evidence-led strategy/local SEO 
 for(const [file,title,description] of [
  ['insights/strategie-marketing-digital-maroc.html','Stratégie marketing au Maroc : méthode et plan d’action','Définissez votre stratégie marketing au Maroc : audience, offre, acquisition, conversion et suivi CRM. Méthode pratique et diagnostic avec Elboubakry Abdessamad.'],
  ['insights/consultant-ia-business-maroc.html','Consultant IA au Maroc : méthode, agents et automatisation','Comment cadrer un projet IA utile au Maroc ? Découvrez la méthode, les agents IA, les intégrations CRM, les tests et la validation humaine.'],
- ['en/guides/ai-business-consultant-morocco/index.html','AI Consultant in Morocco | AI Agents & Business Automation','Planning an AI project in Morocco? Scope AI agents, CRM integrations and automation, then test a measurable pilot with human review and practical team training.']
+ ['en/guides/ai-business-consultant-morocco/index.html','AI Consultant in Morocco | Conversational AI & CRM Pilots','Compare a simple rule, a conversational AI assistant and human review. See how to test a CRM pilot with a Casablanca school example before you commit.']
 ]){
  let html=read(file);const url=html.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/)?.[1]||html.match(/<link[^>]*href="([^"]+)"[^>]*rel="canonical"/)?.[1];
  html=metadata(html,title,description,new URL(url).pathname);
  html=html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(_,raw)=>{const data=JSON.parse(raw);const update=x=>{if(!x||typeof x!=='object')return;if(x['@type']==='Article'){x.headline=title;x.dateModified=date;}Object.values(x).forEach(v=>{if(Array.isArray(v))v.forEach(update);else update(v);});};update(data);return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;});
  write(file,html);
 }
+
+const revised='2026-12-29';
+let inventory=read('sitemap.xml');
+for(const {file,anchor,html} of decisions){
+  if(!read(file).includes(anchor))throw Error('Missing decision guide anchor in '+file);
+  upsert(file,'decisions',html,anchor);
+  const page=read(file);
+  const canonical=page.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/)?.[1]||page.match(/<link[^>]*href="([^"]+)"[^>]*rel="canonical"/)?.[1];
+  if(!canonical||!inventory.includes('<loc>'+canonical+'</loc>'))throw Error('Missing canonical '+file);
+  const start=inventory.indexOf('<loc>'+canonical+'</loc>'),end=inventory.indexOf('</url>',start);
+  inventory=inventory.slice(0,start)+inventory.slice(start,end).replace(/<lastmod>[^<]+/, '<lastmod>'+revised)+inventory.slice(end);
+  write(file,page.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(tag,raw)=>{
+    const data=JSON.parse(raw);
+    const nodes=data['@graph']||[data];
+    for(const node of nodes)if(['WebPage','Article','CollectionPage'].includes(node['@type'])&&node.dateModified)node.dateModified=revised;
+    return '<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>';
+  }));
+}
+write('sitemap.xml',inventory);
