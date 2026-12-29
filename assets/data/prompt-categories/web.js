@@ -101,12 +101,12 @@ export default drafts('web',[
   ],
   [
     "dashboard-crm-developpement",
-    "Développer un dashboard CRM",
+    "Développer un tableau de bord CRM avec filtres",
     "CRM frontend",
-    "Construire des vues utiles sans perdre les fonctionnalités existantes.",
+    "Relier les indicateurs d’un CRM à une liste filtrable et tester les droits d’accès.",
     "CRM EXISTANT|DONNEES|ROLES|ACTIONS",
-    "Inspecte routes et contrats. Implémente indicateurs utiles, liste paginée, filtres, détail et actions autorisées. Distingue chargement, erreur et données vides. Préserve identifiants et informations existantes. Teste permissions, saisie longue, mobile et double action ; ne change pas le modèle de données sans nécessité documentée.",
-    "## Vue de demandes\nRésumé : à qualifier, à relancer et rendez-vous proches.\nListe : pagination serveur, filtres persistants et lien détail.\nErreur : expliquer l’échec de lecture, ne pas afficher « 0 demande ».\nActions : édition avec validation, suppression seulement selon les règles approuvées.\nRecette : dossier existant intact, filtrage cohérent, retour à la liste conservé et accès intercompte refusé. Aucun contact réel n’est modifié.",
+    "Inspecte routes et contrats. Implémente indicateurs utiles, liste paginée, filtres, détail et actions autorisées. Distingue chargement, erreur et données vides. Préserve identifiants et informations existantes. Teste permissions, saisie longue, mobile et double action ; ne change pas le modèle de données sans nécessité documentée. Décris le calcul de chaque compteur et fournis un jeu de données fictif pour vérifier que les filtres, la pagination et les droits donnent les mêmes résultats.",
+    "## Jeu de contrôle pour les relances\nÀ 10 h, trois dossiers fictifs sont visibles par la responsable. A appartient à Lina et devait être rappelé à 9 h. B appartient à Lina et doit être rappelé à 14 h. C appartient à Sami et devait être rappelé à 8 h. Tous sont ouverts.\n- La vue « En retard » de la responsable indique 2 et liste A et C.\n- Le même filtre dans le compte de Lina indique 1 et liste seulement A.\n- Après clôture de A, la vue de Lina indique 0 et le bouton de réinitialisation permet de retrouver B.\nSimuler ensuite un échec de lecture. Afficher « Relances indisponibles » avec une action pour réessayer. Une erreur ne doit jamais être comptée comme une liste vide.",
     "Définissez les actions fréquentes avant les indicateurs.",
     "Rendre une liste élégante mais impossible à filtrer."
   ],

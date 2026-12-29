@@ -35,7 +35,7 @@ export const credentials = [
 ];
 export const profileFaqs = [
  ['What is your digital marketing approach?','I connect strategy, content, campaigns, conversion pages, analytics and automation into a coherent system. The aim is to make marketing clearer, measurable and useful for the business.'],
- ['Do you work as a freelancer, consultant or marketing project manager?','An engagement can combine strategic advice, marketing planning, coordination, campaign monitoring and conversion-journey improvements, depending on the need.'],
+ ['Are you an independent digital marketing consultant in Casablanca?','Yes. I am an independent digital marketing consultant based in Casablanca. I work with businesses across Morocco, on site or remotely depending on the project, on strategy, acquisition, conversion and measurement.'],
  ['What kinds of projects can you support?','The approach can suit SMEs, local services, schools, clinics, applications, digital projects, personal brands and businesses seeking to organise digital acquisition.'],
  ['Which tools do you use?','Depending on the project, tools can include Meta Ads, Google Ads, TikTok Ads, GA4, Meta Pixel, Google Search Console, OpenAI Codex, Claude, Cursor, GitHub, Supabase, Cloudflare, REST APIs, CRM, forms and automation.'],
  ['What happens in the first consultation?','We discuss the project, objective, offer, audience, existing channels and obstacles, then clarify priority actions.']

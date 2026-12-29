@@ -226,5 +226,29 @@
     "kind": "article",
     "language": "en",
     "status": "approved"
+  },
+  {
+    "file": "services/marketing-ecoles-formation-maroc/index.html",
+    "kind": "service",
+    "language": "fr",
+    "status": "approved"
+  },
+  {
+    "file": "en/services/marketing-schools-training-morocco/index.html",
+    "kind": "service",
+    "language": "en",
+    "status": "approved"
+  },
+  {
+    "file": "services/marketing-cliniques-esthetiques-maroc/index.html",
+    "kind": "service",
+    "language": "fr",
+    "status": "approved"
+  },
+  {
+    "file": "en/services/marketing-aesthetic-clinics-morocco/index.html",
+    "kind": "service",
+    "language": "en",
+    "status": "approved"
   }
 ]

@@ -7,6 +7,9 @@
 .wrangler
 .wrangler/
 
+# Browser profile (persistent authentication, not in Git)
+browser-profile/
+
 # Package/development artifacts
 node_modules
 node_modules/

@@ -18,8 +18,8 @@ for(const [language,html,route]of [['fr',french,'/'],['en',english,'/en/']]){
  for(const match of html.matchAll(/href="#([^"\s]+)"/g))assert(html.includes(`id="${match[1]}"`),`Missing anchor ${match[1]}`);
  assert(!/aggregateRating|ratingValue|reviewCount/.test(JSON.stringify(graph)));
 }
-assert(french.includes('Consultant, Formateur &amp; Développeur IA'));assert(french.includes('href="/reserver-diagnostic/">Réserver un diagnostic'));
-assert(english.includes('Consultant, Trainer &amp; AI Developer'));assert(english.includes('Based in Casablanca'));
+assert(french.includes('Consultant marketing digital à Casablanca'));assert(french.includes('Consultant marketing digital indépendant'));assert(french.includes('href="/reserver-diagnostic/">Réserver un diagnostic'));
+assert(english.includes('Digital Marketing Consultant in Casablanca'));assert(english.includes('I am an independent digital marketing consultant based in Casablanca'));assert(english.includes('Based in Casablanca'));
 assert(!/J’aide|Réserver un|Accompagnement|Projets sélectionnés|Compétence clé|Basé à|Consulter/.test(english));
 const faq=schemas(english).find(x=>x['@type']==='FAQPage');assert.equal(faq.mainEntity.length,faqs.length);
 for(const [question,answer]of faqs){assert(english.includes(`<h3>${question}</h3>`));assert(english.includes(`<p>${answer}</p>`));assert(faq.mainEntity.some(x=>x.name===question&&x.acceptedAnswer.text===answer));}

@@ -22,11 +22,22 @@ assert(setup('https://elboubakry.com/insights/consultant-marketing-digital-casab
 const test=setup();
 const link={dataset:{},textContent:'Diagnostic',getAttribute:k=>k==='href'?'/en/diagnostic/':null,closest:()=>null};
 test.handlers.click({target:{closest:()=>link}});assert(test.events.some(e=>e[1]==='diagnostic_cta_click'));
+const click=href=>test.handlers.click({target:{closest:()=>({...link,getAttribute:k=>k==='href'?href:null})}});
+click('/insights/whatsapp-leads-qualifies');
+click('https://example.org/?next=whatsapp');
+assert.equal(test.events.filter(e=>e[1]==='whatsapp_click').length,0);
+assert(test.events.some(e=>e[1]==='internal_link_click' && e[2].target_page==='/insights/whatsapp-leads-qualifies'));
+click('https://wa.me/212600000000');
+assert.equal(test.events.filter(e=>e[1]==='whatsapp_click').length,1);
+const nonLead={tagName:'FORM',matches:()=>true};
+test.handlers.focusin({target:{closest:()=>nonLead}});
+test.handlers.submit({target:nonLead});
+assert(!test.events.some(e=>['form_start','contact_form_submit','generate_lead'].includes(e[1])));
 test.rerun();assert.equal(test.events.filter(e=>e[0]==='config').length,1);
 for(const [slug,anchor]of [['consultant-marketing-digital-casablanca','livrables-casablanca'],['generation-leads-qualifies-maroc','grille-qualification']]){
  const html=fs.readFileSync(new URL('../insights/'+slug+'.html',import.meta.url),'utf8');
  assert(html.includes('id="'+anchor+'"'));assert(/"dateModified"\s*:\s*"2026-10-30"/.test(html));
- assert(html.includes('datetime="2026-10-30"'));assert(html.includes('analytics.js?v=20261030-quality1'));
+ assert(html.includes('datetime="2026-10-30"'));assert(html.includes('analytics.js?v=20261228-events'));
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
 }
 console.log('PASS public tracking: conservative AI attribution, private/local exclusion, duplicate loading guard, trailing slash pages and English diagnostic CTA. No network requests.');

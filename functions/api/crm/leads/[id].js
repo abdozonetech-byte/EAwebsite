@@ -36,9 +36,9 @@ export async function onRequest(context) {
   const guard = await requireCrmApi(context, ["GET", "PATCH", "DELETE"]);
   if (guard) return guard;
   try {
-    if (context.request.method === "GET") return getLeadDetails(context);
-    if (context.request.method === "PATCH") return patchLead(context);
-    return deleteLead(context);
+    if (context.request.method === "GET") return await getLeadDetails(context);
+    if (context.request.method === "PATCH") return await patchLead(context);
+    return await deleteLead(context);
   } catch (error) {
     return supabaseErrorResponse(error);
   }

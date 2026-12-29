@@ -1,12 +1,12 @@
 export const englishUI={
- 'Bibliothèque de Prompts IA — 210 prompts professionnels':'AI Prompt Library — 210 Professional Prompts',
- '210 prompts IA : marketing, code, automatisation, design et 10 autres catégories. Exemples illustratifs, variables et copie gratuite par Elboubakry Abdessamad.':'210 AI prompts for marketing, coding, automation, design and ten more categories. Illustrative examples and free customisation by Elboubakry Abdessamad.',
+ 'Bibliothèque de Prompts IA — 290 prompts professionnels':'AI Prompt Library — 290 Professional Prompts',
+ '290 prompts IA en 15 catégories : marketing, développement, automatisation, design, SEO et plus. Exemples illustratifs, variables et copie gratuite.':'290 AI prompts across 15 categories: marketing, development, automation, design, SEO and more. Illustrative examples, editable variables and free use.',
  'Guide du prompt engineering — Contexte, variables et vérification':'Prompt Engineering Guide — Context, Variables and Verification',
  'Apprenez à cadrer une tâche IA, utiliser les variables, préciser un format et vérifier les réponses. Guide pratique par Elboubakry Abdessamad.':'Learn to define AI tasks, customise variables, specify formats and verify responses. A practical guide by Elboubakry Abdessamad.',
  'Le guide pratique du prompt engineering':'The practical prompt engineering guide',
  'Une méthode pour demander, préciser, comparer et vérifier. Sans promesse de réponse infaillible ni classement universel des modèles.':'A practical way to ask, refine, compare and verify. No promise of infallible answers or universal model rankings.',
  'Une collection centrée sur les applications pratiques de l’IA, du marketing digital, de l’automatisation et du développement web.':'A collection focused on practical applications of AI, digital marketing, automation and web development.',
- 'Des prompts professionnels pour ChatGPT, Claude, Gemini et les outils IA.':'Professional prompts for ChatGPT, Claude, Gemini and AI tools.',
+ 'Des prompts professionnels pour ChatGPT, Claude, Gemini, DeepSeek, Codex et les outils IA.':'Professional prompts for ChatGPT, Claude, Gemini, DeepSeek, Codex and AI tools.',
  'Découvrez, personnalisez et copiez des prompts pour le marketing, le développement, les automatisations, le design et bien plus.':'Discover, customise and copy prompts for marketing, development, automation, design and more.',
  'Un objectif, des informations utiles et des limites explicites.':'A goal, relevant information and explicit boundaries.',
  'Un exemple concret, des critères de réussite et les incertitudes à conserver.':'A concrete example, success criteria and uncertainty to preserve.',
@@ -28,7 +28,7 @@ export const englishUI={
  'Apprendre à évaluer une réponse ↗':'Learn how to evaluate a response ↗',
  'Lire le guide de prompt engineering ↗':'Read the prompt engineering guide ↗',
  'Sommaire du guide':'Guide contents','Essayer un prompt associé ↗':'Try a related prompt ↗',
- '← Retour aux résultats':'← Back to results','Mis à jour le 27 octobre 2026':'Updated 28 October 2026',
+ '← Retour aux résultats':'← Back to results',
  'Personnaliser les variables':'Customise variables','Réinitialiser les variables':'Reset variables',
  'Copier la version personnalisée':'Copy customised prompt','Copier l’original':'Copy original',
  'Définissez votre contexte.':'Define your context.','Un exemple concret à examiner.':'A concrete example to review.',
@@ -51,7 +51,7 @@ export const englishUI={
  'Tous les thèmes':'All topics','Niveau':'Level','Thème':'Topic','Réinitialiser les filtres':'Reset filters',
  'Voir les résultats':'Show results','Tous les prompts':'All prompts','prompts disponibles':'prompts available',
  'Trier par':'Sort by','Sélection éditoriale':'Editorial selection','Ordre alphabétique':'Alphabetical',
- 'Mise à jour récente':'Recently updated','Niveau croissant':'Difficulty','Explorer les 210 prompts par catégorie':'Explore 210 prompts by category',
+ 'Mise à jour récente':'Recently updated','Niveau croissant':'Difficulty','Explorer les 290 prompts par catégorie':'Explore 290 prompts by category',
  'Copier le prompt':'Copy prompt','Voir l’exemple ↗':'View example ↗','Détails':'Details',
  '02 / Exemple illustratif':'02 / Illustrative example','Copier l’exemple':'Copy example',
  'Prompt original':'Original prompt','Prompt IA & exemple':'AI Prompt & Example','Prompt et exemple illustratif':'Prompt and illustrative example',
@@ -60,11 +60,25 @@ export const englishUI={
  'Ouvrir le menu':'Open menu','Fermer le menu':'Close menu','Réserver un diagnostic':'Book a diagnostic',
  'Liens de contact':'Contact links','Navigation du pied de page':'Footer navigation','Navigation principale':'Main navigation','IA généraliste':'General-purpose AI',
  'Accueil':'Home','Projets':'Work','Profil':'About','Prompts IA':'AI Prompts','Tous droits réservés.':'All rights reserved.',
- 'Confidentialité':'Privacy','Mentions légales':'Legal notice','Provenance :':'Provenance:'
+ 'Confidentialité':'Privacy','Mentions légales':'Legal notice','Provenance :':'Provenance:',
+ 'Filtres':'Filters','Toutes les catégories':'All categories','Tous les outils IA':'All AI tools',
+ 'Compatible avec':'Compatible with','Niveau de compétence':'Skill level','Favoris uniquement':'Favorites only',
+ 'Effacer les filtres':'Clear filters','Afficher les résultats':'Show results','Rechercher':'Search',
+ 'Aperçu ↗':'Preview →','Prévisualiser ↗':'Preview →','Fermer les filtres':'Close filters','Filtres des prompts':'Prompt filters',
+ 'Parcourir les catégories':'Browse categories','Explorer la bibliothèque':'Explore the library',
+ 'Statistiques de la bibliothèque':'Library statistics','Prompts':'Prompts','Gratuit':'Free to use','Sans inscription':'No account required',
+ 'De meilleurs prompts. De meilleurs résultats.':'Better prompts. Better results.',
+ 'Nouveau dans les prompts ?':'New to prompting?','Commencez par notre guide en 3 étapes.':'Start with our 3-step guide.',
+ 'Les fondamentaux, les bonnes pratiques et une méthode simple pour écrire de meilleurs prompts.':'Learn the fundamentals, best practices and a simple framework for writing effective prompts.',
+ 'Lire le guide':'Read the guide',
+ 'Suggestions fondées sur les capacités déclarées, sans test de modèle revendiqué.':'Compatibility suggestions are not model test results.',
+ 'Rechercher un prompt, un cas d’usage ou un outil IA…':'Search prompts, use cases, or AI tools…',
+ 'Rechercher dans les prompts':'Search prompts','Pagination des prompts':'Prompt pagination',
+ 'Langue du site':'Website language'
 };
 export const text=(value,language='en')=>language==='fr'?value:(englishUI[value]||value);
 export function englishMarkup(html){
  const escape=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  for(const [fr,en] of Object.entries(englishUI).sort((a,b)=>b[0].length-a[0].length))html=html.split(escape(fr)).join(escape(en));
- return html;
+ return html.replace(/Explorer les (\d+) prompts par catégorie/g,'Explore $1 prompts by category').replace(/(\d+) prompts disponibles/g,'$1 prompts available');
 }

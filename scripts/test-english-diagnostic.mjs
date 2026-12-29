@@ -1,3 +1,4 @@
+import {SECTORS} from '../crm/shared/taxonomy.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -16,9 +17,12 @@ for(const html of [french,english]){
 assert(english.includes('lang="en"'));assert(english.includes('href="https://elboubakry.com/en/diagnostic/" rel="canonical"'));
 assert(english.includes('Moroccan phone / WhatsApp'));assert(english.includes('Moroccan mobile number: 06, 07 or +212.'));assert(english.includes('email me instead'));
 assert(english.includes('id="email" name="email"'));assert(!/<input[^>]*id="email"[^>]*required/.test(english));
-const frSectors=[...french.matchAll(/<option>([^<]+)<\/option>/g)].map(m=>m[1]);
-const enSectors=[...english.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)];
-assert.deepEqual(enSectors.map(m=>m[1]),frSectors);assert.equal(enSectors.length,9);assert(english.includes('Healthcare / Medical practice'));
+for(const [html,locale] of [[french,'fr'],[english,'en']]) {
+ const options=[...html.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)];
+ assert.deepEqual(options.map(m=>m[1]),SECTORS.map(s=>s.id));
+ assert.deepEqual(options.map(m=>m[2]),SECTORS.map(s=>esc(s[locale])));
+ for(const sector of SECTORS) assert(!leadPayload({fullName:'Test Lead',phone:'212612345678',businessSector:sector.id}).error);
+}
 assert(!/(?:href|src)="\.\.\/assets\//.test(english));
 assert(!/Réserver|Veuillez|Demander mon|Vos informations|Votre nom|Secteur d’activité/.test(english));
 const graph=JSON.parse(english.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
@@ -49,7 +53,7 @@ for(const lang of ['en','fr']){
  test.valid();test.nodes.email.value='not-an-email';await test.submit();assert.equal(test.requests.length,0);assert.equal(test.focused(),'email');
  test.nodes.email.value='';await test.submit();assert.equal(test.requests.length,1);
  const request=test.requests[0],payload=JSON.parse(request.options.body);assert.equal(request.url,'/api/leads');assert.equal(request.options.method,'POST');assert.equal(request.options.credentials,'same-origin');assert.equal(payload.phone,'212612345678');assert.equal(payload.businessSector,'Services locaux');assert.equal(payload.email,'');assert.equal(payload.utmSource,'google');assert.equal(payload.utmCampaign,'diagnostic');assert(!leadPayload(payload).error);
- assert.equal(test.window.location.href,lang==='en'?'/en/thank-you/':'/merci/');assert.equal(test.storage.get('lead_submitted'),'true');assert.equal(test.events.length,1);assert.equal(test.events[0][0],'consultation_form_submit');assert.equal(test.timers[0].ms,8000);
+ assert.equal(test.window.location.href,lang==='en'?'/en/thank-you/':'/merci/');assert.equal(test.storage.get('lead_submitted'),'true');assert.equal(test.events.length,2);assert.equal(test.events[0][0],'generate_lead');assert.equal(test.events[1][0],'consultation_form_submit');assert(!JSON.stringify(test.events).includes('212612345678'));assert.equal(test.storage.get('lead_conversion_recorded'),'true');assert.equal(test.timers[0].ms,8000);
 }
 for(const phone of ['07 12 34 56 78','+212 6 12 34 56 78','212612345678']){const test=setup();test.valid();test.nodes.phone.value=phone;await test.submit();assert.equal(test.requests.length,1);assert(!leadPayload(JSON.parse(test.requests[0].options.body)).error);}
 const trap=setup();trap.valid();trap.form.elements.contact_url_check.value='spam';await trap.submit();assert.equal(trap.requests.length,0);

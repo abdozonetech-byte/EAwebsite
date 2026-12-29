@@ -1,3 +1,5 @@
+import {needId,sectorId,sectorLabel,perspective} from "../../crm/shared/taxonomy.mjs";
+import { mapLead } from "./crm-api.js";
 const ANALYSIS_STATUSES = new Set(["not_analyzed", "queued", "processing", "completed", "failed"]);
 const MAX_ANALYSIS_TEXT = 12000;
 
@@ -181,7 +183,11 @@ function publicResearchLead(row) {
     crm_lead_id: row.id,
     business_name: row.full_name || "",
     company: row.company_name || "",
-    category: row.business_sector || "",
+    category: sectorLabel(row.sector_id || row.business_sector),
+    sector_id: row.sector_id || sectorId(row.business_sector),
+    subcategory: row.business_subcategory || null,
+    marketing_needs: row.marketing_needs || [],
+    research_perspective: perspective(row.sector_id || row.business_sector),
     city: row.city || "",
     country: row.country || "",
     website: row.landing_page_url || "",
@@ -194,6 +200,7 @@ function mapIntelligenceRow(row) {
     id: row.id,
     fullName: row.full_name,
     company: row.company_name || "",
+    ...mapLead(row),
     businessSector: row.business_sector || "",
     city: row.city || "",
     country: row.country || "",
@@ -217,6 +224,7 @@ function mapIntelligenceRow(row) {
     weaknesses: row.weaknesses || [],
     opportunities: row.opportunities || [],
     recommendedServices: row.recommended_services || [],
+    recommendedMarketingNeeds: (row.recommended_services || []).map(value => needId(value)).filter(Boolean).map(id => ({id,review:"pending",provenance:row.research_source || "ai",assessedAt:row.researched_at || null})),
     actionPlan: row.action_plan || [],
     salesApproach: row.sales_approach || "",
     evidence: row.evidence || [],

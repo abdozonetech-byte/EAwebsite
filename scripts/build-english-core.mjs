@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {services,process as steps,audiences,skills,career,credentials,profileFaqs} from '../assets/data/english-core.js';
+import {profile as professional} from '../content/professional.mjs';
 import {languageAssets,languageControl} from './site-language-ui.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),origin='https://elboubakry.com';
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
@@ -27,13 +28,13 @@ const profileBody=section('A systems-oriented approach.',`<p>My work combines di
  section('Education & certifications.',`<ul class="ea-core-credentials">${credentials.map(([title,body])=>`<li><strong>${esc(title)}</strong><span>${esc(body)}</span></li>`).join('')}</ul>`)+
  section('Questions about my work.',cards(profileFaqs),true)+contact;
 const pages=[
- {file:'services/index.html',fr:'/services/',en:'/en/services/',label:'Services',title:'Digital Marketing, AI & Automation Services in Morocco',description:'Digital strategy, advertising, SEO, landing pages, CRM and business AI automation with Elboubakry Abdessamad, based in Casablanca, Morocco.',heading:'Marketing, AI and business consulting for your next stage.',intro:'I help you clarify your strategy, build the right assets, activate acquisition channels and measure what turns visits into qualified enquiries.',body:serviceBody,type:'CollectionPage'},
- {file:'about-elboubakry-abdessamad.html',fr:'/about-elboubakry-abdessamad',en:'/en/about/',label:'About',title:'Elboubakry Abdessamad | Marketing & AI Consultant in Morocco',description:'Meet Elboubakry Abdessamad, a Casablanca-based digital marketing and applied AI consultant working on acquisition, SEO, CRM and automation in Morocco.',heading:'Elboubakry Abdessamad, digital marketing & AI consultant in Morocco.',intro:'Based in Casablanca, I connect marketing, applied business AI and automation to help Moroccan businesses attract, convert, follow up and simplify operations. I work in Arabic, French and English.',body:profileBody,type:'ProfilePage'}
+ {file:'services/index.html',fr:'/services/',en:'/en/services/',label:'Services',title:'Digital Marketing, AI & Automation Services in Morocco',description:'Digital marketing and AI consultant in Casablanca, Morocco: strategy, Google and Meta Ads, SEO/GEO, landing pages, CRM, AI agents and automation.',heading:'Marketing, AI and business consulting for your next stage.',intro:'I help you clarify your strategy, build the right assets, activate acquisition channels and measure what turns visits into qualified enquiries.',body:serviceBody,type:'CollectionPage'},
+  {file:'about-elboubakry-abdessamad.html',fr:'/about-elboubakry-abdessamad',en:'/en/about/',label:'About',title:`${professional.name} | ${professional.en.role}`,description:professional.en.profileDescription,heading:`${professional.name}, ${professional.en.headline}`,intro:professional.en.intro,body:profileBody,type:'ProfilePage'}
 ];
 for(const page of pages){
  let french=read(page.file).replace(/<!-- core-language-(?:head|switch):start -->[\s\S]*?<!-- core-language-(?:head|switch):end -->/g,'');
  const head=`<!-- core-language-head:start -->${languageAssets()}${alternates(page.fr,page.en)}<!-- core-language-head:end -->`;
- write(page.file,french.replace('</head>',head+'</head>').replace('<main id="main-content">',switcher(page.fr,page.en,'fr')+'<main id="main-content">'));
+ write(page.file,french.replace('</head>',head+'</head>').replace('</header>',switcher(page.fr,page.en,'fr')+'</header>'));
  let graph=structuredClone(homeGraph);
  graph['@graph']=graph['@graph'].filter(x=>!['WebPage','FAQPage'].includes(x['@type']));
  const person=graph['@graph'].find(x=>x['@type']==='Person');

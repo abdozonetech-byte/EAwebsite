@@ -12,7 +12,7 @@ import { onRequest as leadsRequest } from '../functions/api/crm/intelligence/lea
 import { onRequest as reviewRequest } from '../functions/api/crm/intelligence/discovery/[id]/review.js';
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const criteria = {category:'Aesthetic clinics', city:'Casablanca', country:'MA', locality:'Maarif', keywords:'laser', businessType:'Independent clinic'};
-assert.deepEqual(cleanDiscoveryCriteria(criteria), criteria);
+assert.deepEqual(cleanDiscoveryCriteria(criteria), {...criteria,category:'aesthetic_clinics',businessType:'aesthetic_centers'});
 for (const data of [{...criteria,country:'Morocco'}, {...criteria,country:''}, {...criteria,city:''}, {...criteria,category:''}]) assert.throws(()=>cleanDiscoveryCriteria(data));
 assert.equal(cleanDiscoveryCriteria({...criteria,country:'fr'}).country,'FR');
 assert.deepEqual(locationFilters(new URLSearchParams({city:'Casablanca',country:'MA'}),{}),{city:'ilike.Casablanca',country:'eq.MA'});
@@ -32,13 +32,14 @@ assert.equal(leadUpdatePayload({country:''}).data.country,null);
 
 const events = {};
 const sandbox = {window:{},URLSearchParams,Intl,document:{addEventListener:(event, handler)=>events[event]=handler}};
+vm.runInNewContext(await readFile(new URL('../crm/assets/crm-taxonomy.js',import.meta.url),'utf8'),sandbox);
 vm.runInNewContext(await readFile(new URL('../crm/assets/crm-discovery-options.js',import.meta.url),'utf8'),sandbox);
 vm.runInNewContext(await readFile(new URL('../crm/assets/crm-discovery.js',import.meta.url),'utf8'),sandbox);
 const ui = sandbox.window.CrmDiscovery;
 const maps = new URL(ui.mapsUrl(criteria));
 assert.equal(maps.origin,'https://www.google.com');
 assert.equal(maps.searchParams.get('api'),'1');
-assert.equal(maps.searchParams.get('query'),'Aesthetic clinics Independent clinic laser Maarif Casablanca Morocco');
+assert.equal(maps.searchParams.get('query'),'Aesthetic & Dermatology Clinics Aesthetic Centers laser Maarif Casablanca Morocco');
 const nearby = ui.mapsUrl(criteria,true);
 assert(nearby.includes('near+me') && !nearby.includes('Casablanca') && !nearby.includes('Maarif'));
 assert(ui.mapsUrl({category:'a & b ? x=#'}).includes('a+%26+b+%3F+x%3D%23'));

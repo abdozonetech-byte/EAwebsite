@@ -9,6 +9,28 @@ export function safeReturnPath(value,fallback='/prompts/') {
   const safeFallback=fallback==='/prompts/fr/'?fallback:'/prompts/';
   try{const url=new URL(value,'https://local.invalid');return url.origin==='https://local.invalid'&&['/prompts/','/prompts/fr/'].includes(url.pathname)&&!url.hash?url.pathname+url.search:safeFallback;}catch{return safeFallback;}
 }
+const returnKey=base=>`ea-prompt-return:${base==='/prompts/fr/'?'/prompts/fr/':'/prompts/'}`;
+const restoreKey=base=>`${returnKey(base)}:restore`;
+export function savePromptReturn(storage,value,base='/prompts/') {
+  const safe=safeReturnPath(value,base);
+  try{storage?.setItem(returnKey(base),safe);}catch{}
+  return safe;
+}
+export function readPromptReturn(storage,base='/prompts/') {
+  try{return safeReturnPath(storage?.getItem(returnKey(base))||base,base);}catch{return safeReturnPath(base,base);}
+}
+export function requestPromptReturn(storage,base='/prompts/') {
+  try{storage?.setItem(restoreKey(base),'1');}catch{}
+}
+export function consumePromptReturn(storage,base='/prompts/') {
+  try{
+    if(storage?.getItem(restoreKey(base))!=='1')return null;
+    storage.removeItem(restoreKey(base));
+    const value=safeReturnPath(storage.getItem(returnKey(base))||base,base);
+    storage.removeItem(returnKey(base));
+    return value;
+  }catch{return null;}
+}
 export function readState(search, catalog) {
   const params=new URLSearchParams(search), allowed=(name,values)=>values.includes(params.get(name))?params.get(name):'';
   return {q:(params.get('q')||'').slice(0,200),category:allowed('category',[...new Set(catalog.map(p=>p.category))]),model:allowed('model',[...new Set(catalog.flatMap(p=>p.compatibleModels))]),level:allowed('level',['beginner','intermediate','advanced']),tag:allowed('tag',[...new Set(catalog.flatMap(p=>p.tags))]),sort:allowed('sort',['recommended','alpha','updated','difficulty'])||'recommended',fav:params.get('fav')==='1',page:Math.min(10000,Math.max(1,parseInt(params.get('page'),10)||1))};
