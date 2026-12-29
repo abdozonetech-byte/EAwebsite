@@ -17,7 +17,7 @@ await context.route('**/*', async route => {
   if (url.origin !== origin) return route.abort();
   if (url.pathname==='/api/leads' && route.request().method()==='POST') {
     submissions++;
-    return route.fulfill({json:{ok:true}});
+    return route.fulfill({status:201,json:{ok:true}});
   }
   if (route.request().method() !== 'GET') return route.abort();
   let file = path.join(root,url.pathname);
