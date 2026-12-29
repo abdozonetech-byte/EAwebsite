@@ -143,8 +143,12 @@ if (prompt) {
       for (const field of empty) {
         const key=field.dataset.variable;
         field.value=values[key]=inputs[key];
+        field.setSelectionRange(0,0);
+        field.scrollTop=0;
       }
       updateCustomized();
+      clearTimeout(statusTimer);
+      $('pl-status').classList.remove('is-visible');
       empty[0].focus();
       recordPrompt('prompt_sample_use',prompt,'sample');
     });
