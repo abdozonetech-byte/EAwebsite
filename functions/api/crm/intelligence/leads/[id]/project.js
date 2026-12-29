@@ -75,7 +75,7 @@ export async function onRequest(context) {
   if (!UUID.test(id)) return json({ ok: false, message: "Invalid lead ID." }, 400);
   try {
     const [leads, analyses] = await Promise.all([
-      supabaseFetch(context.env, "leads", { search: { select: "id,full_name,company_name,business_sector,city,country,landing_page_url,phone,email", id: `eq.${id}`, limit: "1" } }),
+      supabaseFetch(context.env, "leads", { search: { select: "id,full_name,company_name,business_sector,sector_id,business_subcategory,marketing_needs,city,country,landing_page_url,phone,email", id: `eq.${id}`, limit: "1" } }),
       supabaseFetch(context.env, "lead_analyses", { search: { select: "*", lead_id: `eq.${id}`, limit: "1" } }),
     ]);
     if (!leads.length) return json({ ok: false, message: "Lead not found." }, 404);

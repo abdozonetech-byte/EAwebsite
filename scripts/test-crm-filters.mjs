@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source = fs.readFileSync(new URL('../crm/assets/crm.js', import.meta.url), 'utf8');
+const refresh = source.slice(source.indexOf('  async function refreshLeads()'), source.indexOf('  async function refreshAppointments()'));
+const active = source.match(/  function hasActiveFilters\(\) \{[^\n]+/)[0];
+const pending = [];
+const ctx = vm.createContext({ URLSearchParams, api: path => new Promise(resolve => pending.push({path, resolve})) });
+vm.runInContext(fs.readFileSync(new URL('../crm/assets/crm-taxonomy.js',import.meta.url),'utf8'),ctx);
+vm.runInContext('const SECTORS=CrmTaxonomy.SECTORS.map(s=>s.id);',ctx);
+vm.runInContext(`let filters = {query:'',status:'all',sector:'all',source:'all'};
+let leadPage=1; const selectedLeads=new Set(); let state = {leads:[]}; let leadRequestVersion=0; const savedSectors=new Set(), savedSources=new Set();
+${active}\n${refresh}`, ctx);
+const run = code => vm.runInContext(code, ctx);
+const school = {businessSector:'Schools & training',source:'chatgpt_mcp_discovery'};
+const clinic = {businessSector:'Santé / Cabinet médical',source:'manual'};
+let request = run('refreshLeads()'); pending.shift().resolve({leads:[school,clinic]}); await request;
+assert.equal(run('savedSectors.has("Schools & training")'),true);
+assert.equal(run('savedSources.has("chatgpt_mcp_discovery")'),true);
+run('filters.sector="Schools & training"; filters.source="chatgpt_mcp_discovery"; filters.city="Casablanca"; filters.country="MA"');
+request = run('refreshLeads()'); let call = pending.shift();
+const params = new URL('https://test/'+call.path).searchParams;
+assert.equal(params.get('sector'),school.businessSector); assert.equal(params.get('source'),school.source);
+assert.equal(params.get('city'),'Casablanca'); assert.equal(params.get('country'),'MA');
+call.resolve({leads:[school]}); await request;
+assert.equal(run('savedSectors.size'),2,'narrowing must preserve other menu choices');
+const old = run('refreshLeads()'); const oldCall = pending.shift();
+run('filters={query:"",status:"all",sector:"all",source:"all"}');
+const latest=run('refreshLeads()'); const latestCall=pending.shift();
+assert.equal(latestCall.path,'leads','All sectors / Clear removes filter parameters');
+latestCall.resolve({leads:[school,clinic]}); await latest;
+oldCall.resolve({leads:[]}); await old;
+assert.equal(run('state.leads.length'),2,'stale response cannot overwrite cleared filters');
+run('filters.country="MA"'); assert.equal(run('hasActiveFilters()'),true);
+// Exercise the exact menu expressions used by renderLeads.
+run('const esc = x => String(x).replaceAll("&", "&amp;"); const sectorLabel=x=>x; const sourceLabel=x=>x; const locale="en";');
+for (const kind of ['sector','source']) {
+ const line = source.split('\n').find(line=>line.includes(`const ${kind}Options =`));
+ const html=run(`(()=>{${line}; return ${kind}Options;})()`);
+ assert(html.includes(kind==='sector'?'schools_training':'chatgpt_mcp_discovery'));
+}
+console.log('CRM filters: saved categories/sources, combined filters, reset, stable menus and request ordering passed.');

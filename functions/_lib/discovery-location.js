@@ -1,3 +1,4 @@
+import {sectorId, subcategoryId} from "../../crm/shared/taxonomy.mjs";
 import { cleanIntelligenceText } from "./lead-intelligence.js";
 
 // Only user-entered business search geography, never device coordinates.
@@ -13,6 +14,14 @@ export function cleanDiscoveryCriteria(body) {
     businessType: cleanIntelligenceText(body?.businessType, 160),
   };
   if (!criteria.city || !criteria.category) throw new Error("Choose a business category and city.");
+  const canonical = sectorId(criteria.category);
+  if (!canonical) throw new Error("Choose a valid sector / Choisissez un secteur valide.");
+  criteria.category = canonical;
+  if (criteria.businessType) {
+    const sub = subcategoryId(canonical, criteria.businessType);
+    if (!sub) throw new Error("Choose a valid subcategory / Choisissez une sous-catégorie valide.");
+    criteria.businessType = sub;
+  }
   return criteria;
 }
 

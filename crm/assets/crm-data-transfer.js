@@ -18,6 +18,9 @@
     email: ["email", "public business email", "e-mail", "mail"],
     website: ["website", "site", "url", "landing page"],
     city: ["city", "ville"],
+    sectorId: ["sector id", "sector_id"],
+    businessSubcategory: ["subcategory", "business subcategory", "sous categorie"],
+    marketingNeeds: ["marketing needs", "besoins marketing"],
     businessSector: ["business sector", "sector", "category", "secteur", "categorie"],
     source: ["source", "lead source"],
     status: ["status", "stage", "statut"],
@@ -189,7 +192,10 @@
         email: cell(row, mapping.email),
         website: cell(row, mapping.website),
         city: cell(row, mapping.city) || defaults.city || "Casablanca",
-        businessSector: defaults.businessSector || cell(row, mapping.businessSector) || "Santé / Cabinet médical",
+        businessSector: defaults.businessSector || cell(row, mapping.businessSector) || "",
+        sectorId: cell(row, mapping.sectorId) || undefined,
+        businessSubcategory: cell(row, mapping.businessSubcategory) || null,
+        marketingNeeds: mapping.marketingNeeds >= 0 ? cell(row, mapping.marketingNeeds).split(";").map(v=>v.trim()).filter(Boolean) : undefined,
         source: sourceValue(cell(row, mapping.source), defaults.source || "casablanca_aesthetic_research"),
         status: statusValue(cell(row, mapping.status) || defaults.status || "new"),
         priority: priorityValue(priorityRaw || defaults.priority || "medium"),
@@ -210,7 +216,10 @@
     company: "Company",
     phone: "Phone",
     email: "Email",
+    sectorId: "Sector ID",
     businessSector: "Business sector",
+    businessSubcategory: "Business subcategory",
+    marketingNeeds: "Marketing needs",
     city: "City",
     source: "Source",
     status: "Status",
@@ -224,7 +233,8 @@
 
   function buildExportWorkbook(leads, columns, csvSafe = false) {
     const selected = columns.filter((column) => EXPORT_COLUMNS[column]);
-    const rows = leads.map((lead) => Object.fromEntries(selected.map((column) => [EXPORT_COLUMNS[column], csvSafe ? safeSpreadsheetValue(lead[column]) : String(lead[column] ?? "")] )));
+    const exportValue = (lead, column) => column === 'businessSector' ? (lead.sectorId || lead.businessSector ? CrmTaxonomy.sectorLabel(lead.sectorId || lead.businessSector, 'en') : '') : column === 'businessSubcategory' ? CrmTaxonomy.subcategoryLabel(lead.sectorId || lead.businessSector, lead.businessSubcategory, 'en') : column === 'marketingNeeds' ? (lead.marketingNeeds || []).map(n => CrmTaxonomy.needLabel(n,'en')).join('; ') : lead[column];
+    const rows = leads.map((lead) => Object.fromEntries(selected.map((column) => [EXPORT_COLUMNS[column], csvSafe ? safeSpreadsheetValue(exportValue(lead,column)) : String(exportValue(lead,column) ?? "")] )));
     const worksheet = window.XLSX.utils.json_to_sheet(rows, { header: selected.map((column) => EXPORT_COLUMNS[column]) });
     selected.forEach((_, index) => {
       const cell = worksheet[window.XLSX.utils.encode_cell({ r: 0, c: index })];

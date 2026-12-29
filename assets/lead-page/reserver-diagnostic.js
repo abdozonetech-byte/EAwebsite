@@ -222,17 +222,22 @@
 
     try {
       await sendLead(payload);
+      // Record only server-confirmed leads, before the redirect can be interrupted.
       try {
-        sessionStorage.setItem('lead_submitted', 'true');
         if (typeof window.trackEvent === 'function') {
-          window.trackEvent('consultation_form_submit', {
+          window.trackEvent('generate_lead', {
             form_name: 'diagnostic_form',
-            location: 'reserver_diagnostic'
+            conversion_location: 'server_confirmed',
+            sector_id: data.sector,
+            language: english ? 'en' : 'fr'
           });
+          try { sessionStorage.setItem('lead_conversion_recorded', 'true'); } catch (_) {}
+          window.trackEvent('consultation_form_submit', {form_name: 'diagnostic_form', location: 'reserver_diagnostic'});
         }
       } catch (trackingError) {
-        console.warn('Lead tracking could not be stored.', trackingError);
+        console.warn('Lead event could not be queued.', trackingError);
       }
+      try { sessionStorage.setItem('lead_submitted', 'true'); } catch (_) {}
       window.location.href = english ? '/en/thank-you/' : '/merci/';
     } catch (error) {
       console.error(error);

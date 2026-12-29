@@ -5,8 +5,8 @@
   const catalog = window.CrmDiscoveryOptions;
   function options(items, locale, selected = "", emptyLabel = "") {
     return `<option value="">${esc(emptyLabel)}</option>${items.map(item => {
-      const [value, french] = Array.isArray(item) ? item : [item, item];
-      return `<option value="${esc(value)}"${selected === value ? " selected" : ""}>${esc(locale === "fr" ? french : value)}</option>`;
+      const [value, french, english] = Array.isArray(item) ? item : [item, item];
+      return `<option value="${esc(value)}"${selected === value ? " selected" : ""}>${esc(locale === "fr" ? french : (english || value))}</option>`;
     }).join("")}`;
   }
   function cityChoices(country, saved = "") {
@@ -22,7 +22,7 @@
     return `${all ? `<option value="">${locale === "fr" ? "Tous les pays" : "All countries"}</option><option value="unknown"${value === "unknown" ? " selected" : ""}>${locale === "fr" ? "Pays non renseigné" : "Country not recorded"}</option>` : ""}${available.map(code => `<option value="${code}"${value === code ? " selected" : ""}>${esc(countryName(code, locale))}</option>`).join("")}`;
   }
   function mapsUrl(criteria, nearby = false) {
-    const terms = [criteria.category, criteria.businessType, criteria.keywords];
+    const terms = [CrmTaxonomy.sectorLabel(criteria.category), CrmTaxonomy.subcategoryLabel(criteria.category, criteria.businessType), criteria.keywords];
     if (!terms.some(Boolean)) terms.push("businesses");
     if (!nearby) terms.push(criteria.locality, criteria.city, countryName(criteria.country || "MA"));
     else terms.push("near me");

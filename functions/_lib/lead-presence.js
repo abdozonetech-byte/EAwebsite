@@ -1,3 +1,4 @@
+import {SECTORS, sectorId, sectorLabel, perspective} from "../../crm/shared/taxonomy.mjs";
 export const CHANNELS = ['website','seo','geo','facebook','instagram','google_business'];
 const text={type:'string'};
 const list=items=>({type:'array',items});
@@ -26,7 +27,7 @@ export function presencePrompt(lead,research,feedback,locale){
     'Only use public pages and authorized source results already present in research. Never imply access to private Meta insights, Ads Manager, Analytics or Search Console. Unknown information must be explicitly marked not verified.',
     'Draft a respectful short WhatsApp message (roughly 50–90 words), plus a concise email and subject. Introduce Abdessamad Elboubakry as a digital marketing and AI consultant. Connect one observed issue to a tailored practical solution and a low-pressure invitation to discuss. Use cautious opportunity language if evidence is limited. No accusations, fabricated results, guarantees, sensitive data or invented personal familiarity. Do not quote internal scores to the prospect. Do not claim an audit was exhaustive. These are drafts; nothing is sent. A missing social profile must not become a sales claim.',
     'Set outreach_problem_channels to the 1–2 channels whose observed source-backed problems are actually used in the drafts. Do not introduce problems from any other channel in those messages. If no factual problem is supported, return [] and a neutral introduction/request to discuss needs without claiming defects.',
-    'BEGIN DATA',JSON.stringify({business:{name:lead.company_name||lead.full_name,city:lead.city,category:lead.business_sector},research,feedback:feedback.slice(0,8).map(item=>({rating:item.rating,note:String(item.body||'').slice(0,1500)}))}),'END DATA',
+    'BEGIN DATA',JSON.stringify({business:{name:lead.company_name||lead.full_name,city:lead.city,category:sectorLabel(lead.sector_id || lead.business_sector), subcategory:lead.business_subcategory, research_perspective:perspective(lead.sector_id || lead.business_sector)},research,feedback:feedback.slice(0,8).map(item=>({rating:item.rating,note:String(item.body||'').slice(0,1500)}))}),'END DATA',
   ].join('\n\n');
 }
 const clean=(value,max=1600)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw new Error('Invalid presence text.');return value.trim();};

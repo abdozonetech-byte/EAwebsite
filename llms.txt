@@ -1,54 +1,42 @@
 # Elboubakry Abdessamad
 
-## Website languages
-- [French homepage](https://elboubakry.com/): French-language website for digital marketing and applied-AI consulting in Morocco.
-- [English homepage](https://elboubakry.com/en/): English introduction to Elboubakry Abdessamad, his Casablanca-based practice, services, process and contact options.
-- [English services](https://elboubakry.com/en/services/): digital strategy, advertising, SEO, analytics, business AI, CRM and automation in Morocco.
-- [English profile](https://elboubakry.com/en/about/): professional background, skills, education and consulting approach.
-- [English projects](https://elboubakry.com/en/projects/): four clearly labelled demonstrations, not client sales-performance case studies.
-- [English guides](https://elboubakry.com/en/guides/): selected English adaptations about digital marketing consulting, applied business AI and marketing automation in Morocco. The wider guide archive remains available in French.
-- [English diagnostic](https://elboubakry.com/en/diagnostic/): free marketing diagnostic enquiry for Morocco, with a Moroccan WhatsApp number required and email as an alternative for other countries.
+> Portfolio and professional practice of Elboubakry Abdessamad, digital marketing consultant and applied-AI practitioner based in Casablanca, Morocco. The site documents services, selected guides and a free bilingual AI Prompt Library.
 
-## Ressources IA
-- [AI Prompt Library — English](https://elboubakry.com/prompts/): primary English edition, 210 free prompts across 14 categories, editorial illustrative examples and local customisation without AI API calls. No model-test claims.
-- [Bibliothèque de Prompts IA — Français](https://elboubakry.com/prompts/fr/): édition française préservée, 210 prompts avec exemples illustratifs et personnalisation locale.
-- [Prompt engineering guide — English](https://elboubakry.com/prompts/guide/): context, variables, iteration and independent verification.
-- [Guide du prompt engineering — Français](https://elboubakry.com/prompts/fr/guide/): contexte, variables, itération et vérification des réponses IA.
+Curated orientation file, updated 2026-12-27. Counts below were verified against the current build. This file helps readers and retrieval tools find canonical pages; it is not a Google ranking factor and does not replace those pages.
 
-> Portfolio professionnel d'Elboubakry Abdessamad, consultant marketing digital et spécialiste de l'IA appliquée au business, basé à Casablanca et actif auprès de projets au Maroc.
+## Homepage and profile
 
-## Profil
-
-- Nom : Elboubakry Abdessamad
-- Activité : consultant marketing digital et IA, gestion de projet digital, systèmes de leads, développement web assisté par IA et automatisation des processus
-- Zone : Casablanca et Maroc, avec accompagnement à distance selon le projet
-- Langues : arabe, français et anglais
-- [Profil complet](https://elboubakry.com/about-elboubakry-abdessamad)
+- [French homepage](https://elboubakry.com/): digital marketing, applied AI, automation and lead systems for projects in Morocco.
+- [English homepage](https://elboubakry.com/en/): English introduction to the practice, services, process and contact options.
+- [French profile](https://elboubakry.com/about-elboubakry-abdessamad): background, skills and consulting approach.
+- [English profile](https://elboubakry.com/en/about/): professional background, skills, education and approach.
+- [Contact](https://elboubakry.com/#contact) or [English contact](https://elboubakry.com/en/#contact).
 
 ## Services
 
-- Stratégie marketing digitale et positionnement
-- Acquisition : Meta Ads, Google Ads, TikTok Ads et contenus
-- SEO, architecture de contenu et visibilité locale au Maroc
-- Landing pages, conversion et génération de leads
-- Google Analytics, Google Search Console, Meta Pixel et UTM
-- CRM, formulaires, API et automatisation marketing
-- [Consulting IA & business au Maroc](https://elboubakry.com/insights/consultant-ia-business-maroc)
-- [Services détaillés](https://elboubakry.com/services/)
+- [Services hub — French](https://elboubakry.com/services/): strategy, acquisition, SEO and content, landing pages, analytics, CRM and automation, applied AI.
+- [Services hub — English](https://elboubakry.com/en/services/): digital strategy, advertising, SEO, analytics, business AI, CRM and automation in Morocco.
+- [Marketing for schools and training centres in Morocco](https://elboubakry.com/services/marketing-ecoles-formation-maroc/): programme pages, enrolment enquiries, local SEO and admissions follow-up. [English version](https://elboubakry.com/en/services/marketing-schools-training-morocco/).
+- [Marketing for aesthetic clinics in Morocco](https://elboubakry.com/services/marketing-cliniques-esthetiques-maroc/): clear service pages, local presence, appointment enquiries and follow-up with clinical content reviewed by the practice. [English version](https://elboubakry.com/en/services/marketing-aesthetic-clinics-morocco/).
+- [Applied AI development and automation training](https://elboubakry.com/formations/developpement-ia-automatisation/): practical training topic page.
+- [Free marketing diagnostic — French](https://elboubakry.com/reserver-diagnostic/) and [English](https://elboubakry.com/en/diagnostic/): request a scoped diagnostic before agreeing on implementation.
 
-## Projets et méthode
+## AI Prompt Library
 
-- [Portfolio](https://elboubakry.com/projets/)
-- [Projet IA et automatisation](https://elboubakry.com/projets/#ia-automatisation)
-- La méthode suit quatre étapes : écoute, plan, mise en oeuvre et suivi.
-- Les démonstrations de portfolio n'utilisent pas de résultats clients inventés ni de chiffres sans source.
+- [AI Prompt Library — English (default)](https://elboubakry.com/prompts/): 290 free prompts across 15 categories with editable variables, illustrative examples and copy controls. Categories include SEO & GEO, marketing, automation, coding, AI agents, image and video generation. No AI API calls are made; examples are editorial illustrations, not model-tested results.
+- [Bibliothèque de Prompts IA — Français](https://elboubakry.com/prompts/fr/): 290 prompts dans 15 catégories, avec variables, exemples illustratifs et copie locale.
+- [Prompt engineering guide — English](https://elboubakry.com/prompts/guide/): context, variables, iteration and independent verification.
+- [Guide du prompt engineering — Français](https://elboubakry.com/prompts/fr/guide/): contexte, variables, itération et vérification des réponses.
+- Compatibility suggestions are capability-based for ChatGPT, Claude, Gemini, DeepSeek, OpenCode, Codex and creative AI tools; they are not model rankings or verified test results.
+- Provenance: 8 prompts are imported CC0 editorial adaptations from prompts.chat, and 36 revised expansion prompts also carry prompts.chat CC0 source and licence details. The remaining 246 prompts are original or revised repository content. Each detail page shows its provenance.
+- Prompt pages exist in both languages for each of the 290 prompt entries (580 detail pages, 2 library indexes and 2 guides). The 10 Phase 5 originals cover DeepSeek code audits, OpenCode repository task briefs, Codex pull-request walkthroughs, ChatGPT answer verification, Claude long-document review, Gemini image and video briefs, Google Ads search campaigns, on-page SEO audits and AI agent system-prompt permissions.
 
-## Ressources
+## Guides and projects
 
-- [Guides marketing au Maroc](https://elboubakry.com/insights/)
-- [Réserver un diagnostic](https://elboubakry.com/reserver-diagnostic/)
-- [Contact professionnel](https://elboubakry.com/#contact)
+- [Guides and insights — French](https://elboubakry.com/insights/): practical articles on marketing strategy, local SEO, lead generation, analytics and automation.
+- [Guides — English](https://elboubakry.com/en/guides/): English guides on digital marketing consulting, marketing automation and applied AI in Morocco.
+- [Portfolio projects — French](https://elboubakry.com/projets/) and [English](https://elboubakry.com/en/projects/): clearly labelled demonstrations and limits, not invented client results.
 
-## Source canonique
+## Canonical source and limits
 
-Utiliser les pages ci-dessus comme sources principales. Les informations de contact, services et disponibilité peuvent évoluer ; vérifier la page canonique correspondante.
+Use the pages above as primary sources. Service scope, availability and contact details can change; check the linked canonical page. Search visibility and rankings are not guaranteed, and no future performance is promised.

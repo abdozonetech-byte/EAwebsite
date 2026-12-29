@@ -3,15 +3,17 @@
 
   function runConversionTracking() {
     var submitted = false;
+    var recorded = false;
     try {
       submitted = sessionStorage.getItem('lead_submitted') === 'true';
+      recorded = sessionStorage.getItem('lead_conversion_recorded') === 'true';
     } catch (error) {
       console.warn('Lead tracking session guard could not be read.', error);
     }
     if (!submitted) return;
 
     if (typeof window.trackEvent === 'function') {
-      window.trackEvent('generate_lead', {
+      if (!recorded) window.trackEvent('generate_lead', {
         currency: 'MAD',
         value: 0,
         form_name: 'diagnostic_form',
@@ -32,6 +34,7 @@
 
     try {
       sessionStorage.removeItem('lead_submitted');
+      sessionStorage.removeItem('lead_conversion_recorded');
     } catch (error) {
       console.warn('Lead tracking session guard could not be cleared.', error);
     }

@@ -1,3 +1,4 @@
+import {diagnosticSectors} from './diagnostic-sectors.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -11,7 +12,7 @@ const translate=(html,map)=>{for(const [fr,en]of Object.entries(map).sort((a,b)=
 const fr='/reserver-diagnostic/',en='/en/diagnostic/';
 const head=`<!-- diagnostic-language-head:start -->${languageAssets()}<link rel="alternate" hreflang="fr" href="${origin}${fr}"><link rel="alternate" hreflang="en" href="${origin}${en}"><link rel="alternate" hreflang="x-default" href="${origin}${fr}"><!-- diagnostic-language-head:end -->`;
 const switcher=lang=>`<!-- diagnostic-language-switch:start -->${languageControl(fr,en,lang)}<!-- diagnostic-language-switch:end -->`;
-let source=read('reserver-diagnostic/index.html').replace(/<!-- diagnostic-language-(?:head|switch):start -->[\s\S]*?<!-- diagnostic-language-(?:head|switch):end -->/g,'').replaceAll('reserver-diagnostic.js?v=20260928-ux2','reserver-diagnostic.js?v=20261029-i18n1');
+let source=read('reserver-diagnostic/index.html').replace(/<!-- diagnostic-language-(?:head|switch):start -->[\s\S]*?<!-- diagnostic-language-(?:head|switch):end -->/g,'').replaceAll('reserver-diagnostic.js?v=20260928-ux2','reserver-diagnostic.js?v=20261122-conversion');
 write('reserver-diagnostic/index.html',source.replace('</head>',head+'</head>').replace('<main>',switcher('fr')+'<main>'));
 let english=source.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'');
 // English labels retain the exact API-approved French values (CRM contract).
@@ -21,7 +22,7 @@ english=translate(english,translations);
 sectors.forEach((value,i)=>{english=english.replace(`__SECTOR_${i}__`,value);});
 english=english.replace('lang="fr"','lang="en"').replaceAll('content="fr_MA"','content="en_US"')
  .replaceAll('href="../assets/','href="/assets/').replaceAll('src="../assets/','src="/assets/')
- .replaceAll(origin+fr,origin+en).replaceAll('href="/#homeonepage"','href="/en/"')
+ .replaceAll(origin+fr,origin+en).replaceAll('href="/#accueil"','href="/en/"')
  .replaceAll('href="/politique-confidentialite"','href="/politique-confidentialite" hreflang="fr"')
  .replaceAll('href="/mentions-legales"','href="/mentions-legales" hreflang="fr"')
  .replaceAll('href="/politique-cookies"','href="/politique-cookies" hreflang="fr"')
@@ -36,7 +37,7 @@ const graph={'@context':'https://schema.org','@graph':[
  {'@type':'FAQPage','@id':origin+en+'#faq',inLanguage:'en',mainEntity:faqs.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}
 ]};
 english=english.replace('</head>',head+`<script type="application/ld+json">${JSON.stringify(graph).replace(/</g,'\\u003c')}</script></head>`).replace('<main>',switcher('en')+'<main>');
-write('en/diagnostic/index.html',english);
+write('en/diagnostic/index.html',diagnosticSectors(english,'en'));
 const thanksMap={
  'Merci | Elboubakry Abdessamad':'Thank You | Elboubakry Abdessamad',
  'Merci — Demande reçue | Elboubakry Abdessamad':'Thank You — Enquiry Received | Elboubakry Abdessamad',
@@ -54,7 +55,7 @@ const thanksMap={
  'Cookies':'Cookies (French)',
  'Elboubakry Abdessamad, consultant marketing digital au Maroc':'Elboubakry Abdessamad, digital marketing consultant in Morocco'
 };
-let thanks=translate(read('merci/index.html'),thanksMap).replace('lang="fr"','lang="en"').replaceAll('fr_MA','en_US').replaceAll(origin+'/merci/',origin+'/en/thank-you/').replaceAll('href="../assets/','href="/assets/').replaceAll('src="../assets/','src="/assets/').replaceAll('href="/#homeonepage"','href="/en/"');
+let thanks=translate(read('merci/index.html'),thanksMap).replace('lang="fr"','lang="en"').replaceAll('fr_MA','en_US').replaceAll(origin+'/merci/',origin+'/en/thank-you/').replaceAll('href="../assets/','href="/assets/').replaceAll('src="../assets/','src="/assets/').replaceAll('href="/#accueil"','href="/en/"');
 write('en/thank-you/index.html',thanks);
 let sitemap=read('sitemap.xml');if(!sitemap.includes(`<loc>${origin}${en}</loc>`))sitemap=sitemap.replace('</urlset>',`<url><loc>${origin}${en}</loc><lastmod>2026-10-29</lastmod></url>\n</urlset>`);write('sitemap.xml',sitemap);
 let redirects=read('_redirects');for(const route of [en,'/en/thank-you/'])for(const rule of [`${route.slice(0,-1)}  ${route}  301`,`${route}index.html  ${route}  301`])if(!redirects.includes(rule))redirects+='\n'+rule;write('_redirects',redirects.trimEnd()+'\n');

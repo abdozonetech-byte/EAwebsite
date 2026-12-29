@@ -1,19 +1,11 @@
+import {sectorId} from "../../crm/shared/taxonomy.mjs";
 import { cleanString } from "../_lib/crm-api.js";
 import { json, readJsonBody } from "../_lib/http.js";
 import { supabaseErrorResponse, supabaseFetch } from "../_lib/supabase.js";
 import { scheduleLeadWhatsAppNotification } from "../_lib/whatsapp.js";
 
-const SECTORS = new Set([
-  "Santé / Cabinet médical",
-  "Éducation / Formation",
-  "E-commerce / Vente en ligne",
-  "Immobilier",
-  "Services locaux",
-  "Restaurant / Café",
-  "Application / Startup",
-  "Marque personnelle",
-  "Autre",
-]);
+// Accepted only for compatibility with existing public forms; unknown mappings remain reviewable.
+const LEGACY_PUBLIC_VALUES = new Set(["Services locaux", "Application / Startup"]);
 
 function isSameSiteRequest(request) {
   const requestOrigin = new URL(request.url).origin;
@@ -50,7 +42,7 @@ function leadPayload(body) {
   if (!fullName || fullName.length < 2 || /^\d+$/.test(fullName)) return { error: "Invalid name." };
   if (!/^212[67]\d{8}$/.test(phone)) return { error: "Invalid phone number." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { error: "Invalid email address." };
-  if (!SECTORS.has(businessSector)) return { error: "Invalid business sector." };
+  if (!sectorId(businessSector) && !LEGACY_PUBLIC_VALUES.has(businessSector)) return { error: "Invalid business sector." };
 
   return {
     data: {

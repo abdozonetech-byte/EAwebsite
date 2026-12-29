@@ -1,3 +1,4 @@
+import { classificationFilters } from "../../../_lib/crm-classification.js";
 import { cleanIntelligenceText } from "../../../_lib/lead-intelligence.js";
 import { requireCrmApi } from "../../../_lib/crm-api.js";
 import { json, readJsonBody } from "../../../_lib/http.js";
@@ -25,7 +26,7 @@ async function resolveLeadIds(env, body) {
   if (scope === "category") {
     const category = cleanIntelligenceText(body?.category, 160);
     if (!category) return [];
-    search.business_sector = `eq.${category}`;
+    classificationFilters(new URLSearchParams({category}),search,"category");
   }
   const rows = await supabaseFetchAll(env, "leads", { search }, 1000, MAX_BATCH_SIZE + 1);
   return rows.slice(0, MAX_BATCH_SIZE).map((row) => row.id);

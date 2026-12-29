@@ -123,12 +123,12 @@ export default drafts('design',[
   ],
   [
     "critique-hierarchie-visuelle",
-    "Critiquer la hiérarchie visuelle",
+    "Auditer la hiérarchie visuelle d’une page",
     "Hiérarchie visuelle",
-    "Faciliter le parcours de lecture sans tout redessiner.",
+    "Repérer les titres et boutons qui se font concurrence sur une page web.",
     "DESCRIPTION OU CAPTURE|LECTEUR|MESSAGE PRINCIPAL",
-    "Analyse ordre de lecture, densité, alignements et regroupements à partir du matériel accessible. Si tu n’as qu’une description, signale tes hypothèses. Propose trois corrections, leur raison et un test. Préserve les contenus utiles et les contraintes de marque.",
-    "## Page de service décrite\nObservation fournie : quatre titres de même taille et six boutons identiques.\n1. Isoler la proposition principale pour créer une entrée claire.\n2. Rapprocher chaque preuve de l’affirmation soutenue.\n3. Réserver le style primaire au rendez-vous.\nTest : demander une reformulation de l’offre après lecture. Taille exacte, contraste et ordre réel doivent être contrôlés sur la page, pas déduits de la description.",
+    "Analyse ordre de lecture, densité, alignements et regroupements à partir du matériel accessible. Si tu n’as qu’une description, signale tes hypothèses. Propose trois corrections, leur raison et un test. Préserve les contenus utiles et les contraintes de marque. Sépare ce que tu observes de ce que tu supposes. Pour chaque problème, précise l’élément concerné, la modification minimale et le comportement à vérifier sur mobile.",
+    "## Vérification sur un écran de 360 px\nSur la page décrite, « Nos offres », « Nos clients » et « Réserver » ont tous le même poids visuel. Le lecteur cherche à réserver une première consultation.\n1. Conserver le titre de l’offre en premier et placer la durée juste dessous.\n2. Donner au seul bouton « Réserver » le style principal. Garder « Voir les tarifs » sous forme de lien visible.\n3. Afficher le témoignage après les informations pratiques.\nTest proposé : masquer la page après cinq secondes et demander ce que propose le service, puis où commencer la réservation. Si le lecteur hésite sur le prix, tester le libellé du lien avant d’augmenter la taille du bouton.",
     "Demandez des corrections localisées avant une refonte.",
     "Confondre goût personnel et friction observée."
   ],

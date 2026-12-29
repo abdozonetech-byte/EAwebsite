@@ -1,3 +1,4 @@
+import { sectorAnalytics } from "../../../crm/shared/taxonomy.mjs";
 import { mapAppointment, mapLead, requireCrmApi } from "../../_lib/crm-api.js";
 import { json } from "../../_lib/http.js";
 import { supabaseErrorResponse, supabaseFetchAll } from "../../_lib/supabase.js";
@@ -34,7 +35,7 @@ export async function onRequest(context) {
       .sort((a, b) => (a.priority === "high" ? -1 : 0) - (b.priority === "high" ? -1 : 0) || new Date(b.createdAt) - new Date(a.createdAt))
       .slice(0, 4);
     const upcoming = appointments.filter((item) => item.status === "scheduled" && new Date(item.startsAt) >= new Date(Date.now() - 86400000)).slice(0, 3);
-    return json({ ok: true, metrics, attention, upcoming, recent: leads.slice(0, 5) });
+    return json({ ok: true, sectors: sectorAnalytics(leads, appointments), metrics, attention, upcoming, recent: leads.slice(0, 5) });
   } catch (error) {
     return supabaseErrorResponse(error);
   }

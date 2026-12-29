@@ -1,3 +1,4 @@
+import {SECTORS, sectorId, sectorLabel, perspective} from "../../crm/shared/taxonomy.mjs";
 import { cleanIntelligenceText } from "./lead-intelligence.js";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -40,7 +41,7 @@ export function projectPrompt(kind, lead, analysis, feedback, type, locale, prev
     kind === "solution" ? "Provide 3-6 concrete problems paired with realistic solutions and deliverables, 3-6 next steps and 2-5 questions to confirm with the business. Suggest respectful WhatsApp and email drafts for human review. No messages are sent. Never claim to have audited facts not present in the research." : "Design a premium landing-page mockup as structured content, never HTML or executable code. Return 3 feature labels and 3-5 distinct sections. Use the supplied business identity, proposed solutions and feedback. Avoid fake proof, treatment outcomes or discounts. This is a proposed visual direction, not the current business website.",
     "Respect the supplied schema. Keep each field concise; do not return more than 6 items per array. No patient or private personal information.",
     "BEGIN DATA",
-    JSON.stringify({ business: { name: lead.company_name || lead.full_name, category: lead.business_sector, city: lead.city, website: lead.landing_page_url }, fresh_research: freshResearch || null, saved_analysis: research, feedback: feedback.slice(0, 8).map(item => ({ rating: item.rating, note: cleanIntelligenceText(item.body, 1500) })), previous_solution: previousSolution ? { title: previousSolution.title, summary: previousSolution.summary, problems: previousSolution.problems } : null }),
+    JSON.stringify({ business: { name: lead.company_name || lead.full_name, category: sectorLabel(lead.sector_id || lead.business_sector), subcategory:lead.business_subcategory, research_perspective:perspective(lead.sector_id || lead.business_sector), city: lead.city, website: lead.landing_page_url }, fresh_research: freshResearch || null, saved_analysis: research, feedback: feedback.slice(0, 8).map(item => ({ rating: item.rating, note: cleanIntelligenceText(item.body, 1500) })), previous_solution: previousSolution ? { title: previousSolution.title, summary: previousSolution.summary, problems: previousSolution.problems } : null }),
     "END DATA",
   ].join("\n\n");
 }
@@ -53,7 +54,7 @@ export function projectResearchPrompt(lead, analysis, visual = false, presence =
     'Return ONLY valid JSON: {"identity_status":"verified|uncertain","business_name":"...","summary":"...","findings":["3-8 concise observations"],"evidence":[{"url":"https://...","title":"...","claim":"what this page supports"}]}. Include only pages actually found/opened with web tools. At least one reliable matching business source is needed.',
     visual ? `Also include recommended_mockup_type (one of ${Object.keys(VISUAL_TYPES).join(', ')}) and recommendation_reason (a concise business-specific reason). Recommend ONE appropriate branded visual to help this business, not automatically cups for every business. This is a proposal, not a claim that the business sells that product.` : '',
     presence ? 'Focus on online presence: official website and contact/booking flow, observable SEO and AI-search readiness, official Facebook and Instagram pages, Google Business/Maps listing. Return exact matching public profile/page URLs as evidence. Use compliant public results only, never restricted scraping, login-gated Meta data or private analytics. If access is limited, say so; an unavailable profile is not proof of inactivity or absence. Separate observed problems from unverified opportunities. Each factual weakness needs a supporting page.' : '',
-    `BEGIN BUSINESS DATA\n${JSON.stringify({ name: lead.company_name || lead.full_name, city: lead.city, category: lead.business_sector, known_website: lead.landing_page_url, saved_evidence: analysis?.evidence || [] })}\nEND BUSINESS DATA`,
+    `BEGIN BUSINESS DATA\n${JSON.stringify({ name: lead.company_name || lead.full_name, city: lead.city, category: sectorLabel(lead.sector_id || lead.business_sector), subcategory:lead.business_subcategory, research_perspective:perspective(lead.sector_id || lead.business_sector), known_website: lead.landing_page_url, saved_evidence: analysis?.evidence || [] })}\nEND BUSINESS DATA`,
   ].join("\n\n");
 }
 

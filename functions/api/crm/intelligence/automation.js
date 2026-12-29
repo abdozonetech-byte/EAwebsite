@@ -44,7 +44,7 @@ function publicJob(kind, batch, extra = {}) {
 
 async function startAnalysis(env, batch) {
   const leads = await supabaseFetch(env, "analysis_batch_leads", {
-    search: { select: "lead_id,status,leads(id,full_name,company_name,business_sector,city,landing_page_url,message)", batch_id: `eq.${batch.id}`, order: "queued_at.asc", limit: "100" },
+    search: { select: "lead_id,status,leads(id,full_name,company_name,business_sector,sector_id,business_subcategory,marketing_needs,city,landing_page_url,message)", batch_id: `eq.${batch.id}`, order: "queued_at.asc", limit: "100" },
   });
   if (!leads.length) throw new Error("This research batch has no queued leads.");
   if (leads.length > 50) throw new Error("Run direct AI research in batches of 50 leads or fewer.");

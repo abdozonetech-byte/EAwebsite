@@ -1,3 +1,5 @@
+# Search engines and user-initiated AI agents may crawl public pages.
+# AI training / model-development crawlers are disallowed below.
 User-agent: *
 Allow: /
 Disallow: /crm/
@@ -5,11 +7,69 @@ Disallow: /api/crm/
 Disallow: /docs/
 Disallow: /evidence/
 
+# AI training and model-development crawlers: no use for training.
 User-agent: GPTBot
 Disallow: /
 
-# Search visibility in ChatGPT without authorizing training use.
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+# AI search and user-initiated retrieval agents: public pages allowed.
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /crm/
+Disallow: /api/crm/
+Disallow: /docs/
+Disallow: /evidence/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /crm/
+Disallow: /api/crm/
+Disallow: /docs/
+Disallow: /evidence/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /crm/
+Disallow: /api/crm/
+Disallow: /docs/
+Disallow: /evidence/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /crm/
+Disallow: /api/crm/
+Disallow: /docs/
+Disallow: /evidence/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /crm/
+Disallow: /api/crm/
+Disallow: /docs/
+Disallow: /evidence/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /crm/
+Disallow: /api/crm/
+Disallow: /docs/
+Disallow: /evidence/
 
 Sitemap: https://elboubakry.com/sitemap.xml

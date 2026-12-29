@@ -1,3 +1,4 @@
+import {classify} from "../../crm/shared/taxonomy.mjs";
 const MAX_IMPORT_ROWS = 5000;
 const IMPORT_SOURCE = "casablanca_aesthetic_research";
 
@@ -57,12 +58,15 @@ function normalizeImportRow(row, index = 0) {
   const email = normalizeImportEmail(row?.email);
   const website = normalizeImportUrl(row?.website || row?.landingPageUrl);
   const city = cleanImportText(row?.city || "Casablanca", 100);
-  const businessSector = cleanImportText(row?.businessSector || "Santé / Cabinet médical", 160);
+  const businessSector = cleanImportText(row?.businessSector || "", 160);
   const status = cleanImportText(row?.status || "new", 40);
   const priority = cleanImportText(row?.priority || "medium", 40);
   const source = cleanImportText(row?.source || IMPORT_SOURCE, 80);
   const message = cleanImportText(row?.message, 4000);
   const issues = [];
+  let classification = {};
+  try { classification = classify({businessSector, sectorId:row?.sectorId || undefined, businessSubcategory:row?.businessSubcategory, marketingNeeds:row?.marketingNeeds || []}); } catch(error) { issues.push(error.message); }
+  if (classification.classificationReview) issues.push("unknown_sector_review_required");
   if (fullName.length < 2) issues.push("missing_name");
   if (!phone && !email && !website) issues.push("missing_contact");
   const internationalCountry = /^[A-Z]{2}$/.test(row?.country || "") && row.country !== "MA";
@@ -73,6 +77,8 @@ function normalizeImportRow(row, index = 0) {
   if (!new Set(["low", "medium", "high"]).has(priority)) issues.push("invalid_priority");
   return {
     index,
+    ...classification,
+    marketingNeedsProvided: Array.isArray(row?.marketingNeeds),
     fullName,
     company,
     phone,
@@ -154,6 +160,9 @@ function toLeadInsert(row) {
     email: row.email || null,
     company_name: row.company || null,
     business_sector: row.businessSector || null,
+    sector_id: row.sectorId || null,
+    business_subcategory: row.businessSubcategory || null,
+    marketing_needs: row.marketingNeeds || [],
     city: row.city || null,
     ...(row.country ? { country: row.country } : {}),
     source: row.source || IMPORT_SOURCE,
@@ -169,7 +178,8 @@ function toLeadUpdate(row) {
   delete data.source;
   delete data.status;
   delete data.priority;
-  return Object.fromEntries(Object.entries(data).filter(([, value]) => value !== null && value !== ""));
+  if (!row.marketingNeedsProvided) delete data.marketing_needs;
+  return Object.fromEntries(Object.entries(data).filter(([key, value]) => (key === "business_subcategory" && row.sectorId) || (value !== null && value !== "")));
 }
 
 export {

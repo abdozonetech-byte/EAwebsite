@@ -1,3 +1,5 @@
+import { sectorId } from "../../crm/shared/taxonomy.mjs";
+import { classificationFields } from "./crm-classification.js";
 import { hasValidCrmSession } from "./auth.js";
 import { json, methodNotAllowed, sameOrigin } from "./http.js";
 
@@ -31,6 +33,11 @@ function mapLead(row) {
     email: row.email || "",
     company: row.company_name || "",
     businessSector: row.business_sector || "",
+    sectorId: row.sector_id || sectorId(row.business_sector),
+    businessSubcategory: row.business_subcategory || null,
+    marketingNeeds: row.marketing_needs || [],
+    classificationReview: row.classification_review ?? Boolean(row.business_sector && !sectorId(row.business_sector)),
+    qualification: row.qualification || null,
     city: row.city || "",
     country: row.country || "",
     source: row.source || "manual",
@@ -74,6 +81,7 @@ function mapAppointment(row) {
 }
 
 function leadInsertPayload(body) {
+  let classification; try { classification = classificationFields(body); } catch(error) { return {error:error.message}; }
   if (body?.country && !/^[A-Z]{2}$/.test(body.country)) return { error: "Use a two-letter uppercase country code." };
   const fullName = cleanString(body?.fullName, 120);
   if (!fullName) return { error: "Invalid body." };
@@ -82,6 +90,7 @@ function leadInsertPayload(body) {
   if (!LEAD_STATUSES.has(status) || !PRIORITIES.has(priority)) return { error: "Invalid body." };
   return {
     data: {
+      ...classification,
       full_name: fullName,
       phone: cleanString(body?.phone, 40),
       email: cleanString(body?.email, 160),
@@ -120,7 +129,7 @@ function leadUpdatePayload(body) {
     message: ["message", 4000],
     nextFollowUpAt: ["next_follow_up_at", 80],
   };
-  const data = {};
+  let data; try { data = classificationFields(body, true); } catch(error) { return {error:error.message}; }
   if (body?.country && !/^[A-Z]{2}$/.test(body.country)) return { error: "Use a two-letter uppercase country code." };
   for (const [source, [target, max]] of Object.entries(fields)) {
     if (Object.prototype.hasOwnProperty.call(body || {}, source)) data[target] = cleanString(body[source], max);

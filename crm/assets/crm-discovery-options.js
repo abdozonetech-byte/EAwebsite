@@ -20,23 +20,8 @@
     "MA:Agadir": ["Talborjt", "Founty", "Dakhla", "Hay Mohammadi"],
     "MA:Fès": ["Ville Nouvelle", "Fès el Bali", "Fès Jdid"],
   };
-  const categories = [
-    ["Aesthetic clinics", "Cliniques esthétiques"], ["Dental clinics", "Cabinets dentaires"], ["Schools & training", "Écoles et formation"],
-    ["Restaurants & cafés", "Restaurants et cafés"], ["Hotels & tourism", "Hôtels et tourisme"], ["Real estate", "Immobilier"],
-    ["Retail & e-commerce", "Commerce et e-commerce"], ["Professional services", "Services professionnels"], ["Fitness & wellness", "Sport et bien-être"], ["Industry & construction", "Industrie et construction"],
-  ];
-  const types = {
-    "Aesthetic clinics": [["Independent clinic", "Clinique indépendante"], ["Dermatology practice", "Cabinet de dermatologie"], ["Laser treatment center", "Centre laser"], ["Medical aesthetic center", "Centre médico-esthétique"]],
-    "Dental clinics": [["Dental practice", "Cabinet dentaire"], ["Dental clinic", "Clinique dentaire"], ["Orthodontic practice", "Cabinet d’orthodontie"]],
-    "Schools & training": [["Private school", "École privée"], ["Training center", "Centre de formation"], ["Language school", "École de langues"], ["Business school", "École de commerce"]],
-    "Restaurants & cafés": [["Restaurant", "Restaurant"], ["Café", "Café"], ["Bakery", "Boulangerie"], ["Catering business", "Traiteur"]],
-    "Hotels & tourism": [["Hotel", "Hôtel"], ["Riad", "Riad"], ["Travel agency", "Agence de voyages"], ["Tour operator", "Organisateur de voyages"]],
-    "Real estate": [["Real estate agency", "Agence immobilière"], ["Property developer", "Promoteur immobilier"], ["Property management", "Gestion immobilière"]],
-    "Retail & e-commerce": [["Retail shop", "Boutique"], ["Online store", "Boutique en ligne"], ["Retail brand", "Marque de commerce"]],
-    "Professional services": [["Consulting firm", "Cabinet de conseil"], ["Accounting firm", "Cabinet comptable"], ["Law firm", "Cabinet d’avocats"], ["Marketing agency", "Agence marketing"], ["IT company", "Entreprise informatique"]],
-    "Fitness & wellness": [["Gym", "Salle de sport"], ["Wellness center", "Centre de bien-être"], ["Spa", "Spa"], ["Fitness studio", "Studio de fitness"]],
-    "Industry & construction": [["Construction company", "Entreprise de construction"], ["Manufacturer", "Fabricant"], ["Architecture practice", "Cabinet d’architecture"], ["Industrial supplier", "Fournisseur industriel"]],
-  };
+  const categories = CrmTaxonomy.SECTORS.map(s => [s.id, s.fr, s.en]);
+  const types = Object.fromEntries(CrmTaxonomy.SECTORS.map(s => [s.id, s.subcategories.map(c => [c.id, c.fr, c.en])]));
   const keywords = [["booking", "Prise de rendez-vous"], ["local business", "Entreprise locale"], ["online sales", "Vente en ligne"], ["training", "Formation"], ["laser", "Laser"], ["consultation", "Consultation"], ["delivery", "Livraison"], ["B2B", "B2B"]];
   window.CrmDiscoveryOptions = { cities, areas, categories, types, keywords };
 })();

@@ -5,34 +5,15 @@
   const VALID_VIEWS = new Set(["dashboard", "leads", "intelligence", "appointments", "settings"]);
   const STATUS_ORDER = ["new", "contacted", "follow_up", "appointment", "no_show", "won", "not_interested"];
   const PRIORITIES = ["low", "medium", "high"];
-  const SECTORS = [
-    "Santé / Cabinet médical",
-    "Éducation / Formation",
-    "E-commerce / Vente en ligne",
-    "Immobilier",
-    "Services locaux",
-    "Restaurant / Café",
-    "Application / Startup",
-    "Marque personnelle",
-    "Autre",
-  ];
+  const LEAD_PAGE_SIZES = [10, 25, 50, 100];
+  const SECTORS = CrmTaxonomy.SECTORS.map(s => s.id);
   const SOURCES = ["manual", "diagnostic_site", "casablanca_aesthetic_research", "spreadsheet_import", "whatsapp", "google_ads", "referral"];
   const ZERO_METRICS = { total: 0, new: 0, contacted: 0, followUp: 0, appointment: 0, noShow: 0, won: 0, notInterested: 0, today: 0 };
 
-  const SECTOR_EN = {
-    "Santé / Cabinet médical": "Healthcare / Medical practice",
-    "Éducation / Formation": "Education / Training",
-    "E-commerce / Vente en ligne": "E-commerce / Online sales",
-    Immobilier: "Real estate",
-    "Services locaux": "Local services",
-    "Restaurant / Café": "Restaurant / Cafe",
-    "Application / Startup": "App / Startup",
-    "Marque personnelle": "Personal brand",
-    Autre: "Other",
-  };
   const SOURCE_LABELS = {
     manual: { en: "Manual entry", fr: "Ajout manuel" },
     diagnostic_site: { en: "Website diagnostic", fr: "Diagnostic site" },
+    chatgpt_mcp_discovery: { en: "ChatGPT MCP discovery", fr: "Découverte ChatGPT MCP" },
     whatsapp: { en: "WhatsApp", fr: "WhatsApp" },
     google_ads: { en: "Google Ads", fr: "Google Ads" },
     referral: { en: "Referral", fr: "Recommandation" },
@@ -46,7 +27,7 @@
       commandCenter: "LEAD COMMAND CENTER", greeting: "Good afternoon, Abdessamad.", dashboardSubtitle: "Here is what needs attention across your client pipeline.", newLead: "+ New lead",
       totalLeads: "Total leads", totalHelp: "All received leads", new: "New", newHelp: "Requests to qualify", contacted: "Contacted", contactedHelp: "Clients contacted", followUp: "Follow up", followUpHelp: "Follow-ups to plan", appointment: "Appointment", appointmentHelp: "Lead has an appointment", noShow: "No-show", noShowHelp: "Missed appointments", won: "Won clients", wonHelp: "Final conversions", notInterested: "Not interested", notInterestedHelp: "Closed as not interested", today: "Today", todayHelp: "Appointments today",
       priorities: "PRIORITIES", handleNow: "Handle now", newToQualify: "New lead to qualify", followUpAction: "Follow-up due", highPriority: "High-priority opportunity", agenda: "AGENDA", upcomingAppointments: "Upcoming appointments", schedule: "+ Schedule", recent: "RECENT ACTIVITY", latestLeads: "Latest website leads", viewAll: "View all", noPriorityLeads: "No priority leads yet", noPriorityLeadsText: "New and follow-up leads will appear here when they need attention.",
-      leadsEyebrow: "PIPELINE", leadsTitle: "Lead management", leadsDescription: "Search, qualify and follow every website opportunity from one place.", filters: "Filters", allStatuses: "All statuses", allSectors: "All sectors", allSources: "All sources", clear: "Clear", results: "results", lead: "Lead", contact: "Contact", sector: "Sector", source: "Source", status: "Status", priority: "Priority", created: "Created", noLeads: "No leads yet", noLeadsText: "New leads will appear here when they are added or received from your website.", noLeadsFound: "No leads found", noLeadsFoundText: "Change the filters or search query and try again.",
+      leadsEyebrow: "PIPELINE", leadsTitle: "Lead management", leadsDescription: "Search, qualify and follow every website opportunity from one place.", filters: "Filters", allStatuses: "All statuses", allSectors: "All sectors", allSources: "All sources", clear: "Clear", results: "results", lead: "Lead", contact: "Contact", sector: "Sector", source: "Source", status: "Status", priority: "Priority", created: "Created", noLeads: "No leads yet", noLeadsText: "New leads will appear here when they are added or received from your website.", noLeadsFound: "No leads found", noLeadsFoundText: "Change the filters or search query and try again.", selectAll: "Select every lead on this page", leadActions: "Lead actions", viewLead: "Open lead", moreFilters: "More filters", fewerFilters: "Fewer filters", resetFilters: "Reset", selectedCount: "selected", clearSelection: "Clear selection", exportSelection: "Export selection", showingLeads: "Showing {from}\u2013{to} of {total} leads", perPage: "per page", previousPage: "Previous page", nextPage: "Next page", pageNumber: "Page {page}", kpiLabel: "Pipeline summary", allSubcategories: "All subcategories", allNeeds: "All needs", subcategory: "Subcategory", marketingNeed: "Marketing need",
       appointmentsEyebrow: "FOLLOW-UP", appointmentsTitle: "Appointments", appointmentsDescription: "Keep diagnostics, follow-ups and client meetings attached to the right lead.", scheduleAppointment: "+ Schedule appointment", dateTime: "Date & time", appointmentTitle: "Appointment", client: "Lead / client", notes: "Notes", scheduled: "Scheduled", completed: "Completed", cancelled: "Cancelled", noShowAppointment: "No-show", markComplete: "Complete", noAppointments: "No appointments yet", noAppointmentsText: "Appointments will appear here after they are scheduled for a lead.",
       calendarEyebrow: "PLANNING", calendarTitle: "Calendar", calendarDescription: "See scheduled client activity across the month.", previous: "Previous", next: "Next", goToday: "Today",
       settingsEyebrow: "WORKSPACE", settingsTitle: "Settings", settingsDescription: "CRM language, integration status and security controls.", interface: "Interface", language: "Language", officialLanguage: "Official language", english: "English", french: "French", languageHelp: "English is the official CRM language. French is available at any time.", dataAndIntegration: "Data & integration", dataMode: "Data mode", realDatabase: "Supabase database", databaseStatus: "Database status", supabaseConnected: "Supabase connected", databaseUnavailable: "Database unavailable", checkingDatabase: "Checking database", retry: "Retry", websiteFlow: "Website lead flow", leadFlowConnected: "Connected", security: "Security", cloudflareAuth: "Cloudflare authentication", serverProtected: "Server protected", session: "Session", sessionHelp: "24-hour signed HttpOnly cookie",
@@ -63,7 +44,7 @@
       commandCenter: "CENTRE DE PILOTAGE LEADS", greeting: "Bonjour, Abdessamad.", dashboardSubtitle: "Voici ce qui demande votre attention dans le pipeline clients.", newLead: "+ Nouveau lead",
       totalLeads: "Total leads", totalHelp: "Tous les leads reçus", new: "Nouveaux", newHelp: "Demandes à qualifier", contacted: "Contactés", contactedHelp: "Clients contactés", followUp: "À relancer", followUpHelp: "Relances à planifier", appointment: "Rendez-vous", appointmentHelp: "Lead avec rendez-vous", noShow: "No-show", noShowHelp: "Rendez-vous manqués", won: "Clients finaux", wonHelp: "Conversions finales", notInterested: "Non intéressés", notInterestedHelp: "Clôturés comme non intéressés", today: "Aujourd'hui", todayHelp: "Rendez-vous aujourd'hui",
       priorities: "PRIORITÉS", handleNow: "À traiter maintenant", newToQualify: "Nouveau lead à qualifier", followUpAction: "Relance à effectuer", highPriority: "Opportunité prioritaire", agenda: "AGENDA", upcomingAppointments: "Prochains rendez-vous", schedule: "+ Planifier", recent: "ACTIVITÉ RÉCENTE", latestLeads: "Derniers leads du site", viewAll: "Voir tout", noPriorityLeads: "Aucun lead prioritaire", noPriorityLeadsText: "Les nouveaux leads et relances apparaîtront ici lorsqu'une action sera nécessaire.",
-      leadsEyebrow: "PIPELINE", leadsTitle: "Gestion des leads", leadsDescription: "Recherchez, qualifiez et suivez chaque opportunité du site depuis un seul espace.", filters: "Filtres", allStatuses: "Tous les statuts", allSectors: "Tous les secteurs", allSources: "Toutes les sources", clear: "Effacer", results: "résultats", lead: "Lead", contact: "Contact", sector: "Secteur", source: "Source", status: "Statut", priority: "Priorité", created: "Créé le", noLeads: "Aucun lead pour le moment", noLeadsText: "Les nouveaux leads apparaîtront ici lorsqu'ils seront ajoutés ou reçus depuis votre site.", noLeadsFound: "Aucun lead trouvé", noLeadsFoundText: "Modifiez les filtres ou la recherche et réessayez.",
+      leadsEyebrow: "PIPELINE", leadsTitle: "Gestion des leads", leadsDescription: "Recherchez, qualifiez et suivez chaque opportunité du site depuis un seul espace.", filters: "Filtres", allStatuses: "Tous les statuts", allSectors: "Tous les secteurs", allSources: "Toutes les sources", clear: "Effacer", results: "résultats", lead: "Lead", contact: "Contact", sector: "Secteur", source: "Source", status: "Statut", priority: "Priorité", created: "Créé le", noLeads: "Aucun lead pour le moment", noLeadsText: "Les nouveaux leads apparaîtront ici lorsqu'ils seront ajoutés ou reçus depuis votre site.", noLeadsFound: "Aucun lead trouvé", noLeadsFoundText: "Modifiez les filtres ou la recherche et réessayez.", selectAll: "Sélectionner tous les leads de cette page", leadActions: "Actions du lead", viewLead: "Ouvrir le lead", moreFilters: "Plus de filtres", fewerFilters: "Moins de filtres", resetFilters: "Réinitialiser", selectedCount: "sélectionné(s)", clearSelection: "Effacer la sélection", exportSelection: "Exporter la sélection", showingLeads: "Affichage de {from}\u2013{to} sur {total} leads", perPage: "par page", previousPage: "Page précédente", nextPage: "Page suivante", pageNumber: "Page {page}", kpiLabel: "Synthèse du pipeline", allSubcategories: "Toutes les sous-catégories", allNeeds: "Tous les besoins", subcategory: "Sous-catégorie", marketingNeed: "Besoin marketing",
       appointmentsEyebrow: "SUIVI", appointmentsTitle: "Rendez-vous", appointmentsDescription: "Gardez les diagnostics, relances et réunions liés au bon lead.", scheduleAppointment: "+ Planifier un rendez-vous", dateTime: "Date et heure", appointmentTitle: "Rendez-vous", client: "Lead / client", notes: "Notes", scheduled: "Planifié", completed: "Terminé", cancelled: "Annulé", noShowAppointment: "No-show", markComplete: "Terminer", noAppointments: "Aucun rendez-vous", noAppointmentsText: "Les rendez-vous apparaîtront ici après leur planification pour un lead.",
       calendarEyebrow: "PLANIFICATION", calendarTitle: "Calendrier", calendarDescription: "Visualisez l'activité client planifiée sur le mois.", previous: "Précédent", next: "Suivant", goToday: "Aujourd'hui",
       settingsEyebrow: "ESPACE", settingsTitle: "Paramètres", settingsDescription: "Langue du CRM, état des intégrations et contrôles de sécurité.", interface: "Interface", language: "Langue", officialLanguage: "Langue officielle", english: "Anglais", french: "Français", languageHelp: "L'anglais est la langue officielle du CRM. Le français reste disponible à tout moment.", dataAndIntegration: "Données et intégrations", dataMode: "Mode de données", realDatabase: "Base de données Supabase", databaseStatus: "État de la base", supabaseConnected: "Supabase connecté", databaseUnavailable: "Base indisponible", checkingDatabase: "Vérification de la base", retry: "Réessayer", websiteFlow: "Flux de leads du site", leadFlowConnected: "Connecté", security: "Sécurité", cloudflareAuth: "Authentification Cloudflare", serverProtected: "Protégé côté serveur", session: "Session", sessionHelp: "Cookie HttpOnly signé valable 24 heures",
@@ -83,9 +64,17 @@
   let currentCalendarDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   let filters = { query: "", status: "all", sector: "all", source: "all" };
   let state = { loading: true, error: "", dashboard: null, leads: [], appointments: [], databaseStatus: "checking", leadDetails: new Map() };
+  let leadRequestVersion = 0;
+  const savedSectors = new Set();
+  const savedSources = new Set();
   let toastTimer = null;
   let searchTimer = null;
   let lastFocused = null;
+  let appointmentSector = "all";
+  let leadPage = 1;
+  let leadPageSize = 10;
+  let moreFiltersOpen = false;
+  const selectedLeads = new Set();
   let transferState = { parsed: null, mappedRows: [], preview: null, duplicateAction: "skip" };
 
   const content = document.getElementById("appContent");
@@ -95,6 +84,7 @@
   const globalSearch = document.getElementById("globalSearch");
 
   function t(key) { return strings[locale]?.[key] || strings.en[key] || key; }
+  function tf(key, vars) { return Object.entries(vars).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), t(key)); }
   function esc(value) { return String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]); }
   function pad(value) { return String(value).padStart(2, "0"); }
   function localDateTimeValue(date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`; }
@@ -106,10 +96,10 @@
   function statusLabel(value) { const labels = { en: { new: "New", contacted: "Contacted", follow_up: "Follow up", appointment: "Appointment", no_show: "No-show", won: "Won", not_interested: "Not interested" }, fr: { new: "Nouveau", contacted: "Contacté", follow_up: "À relancer", appointment: "Rendez-vous", no_show: "No-show", won: "Client final", not_interested: "Non intéressé" } }; return labels[locale][value] || value; }
   function appointmentStatusLabel(value) { return value === "scheduled" ? t("scheduled") : value === "completed" ? t("completed") : value === "no_show" ? t("noShowAppointment") : t("cancelled"); }
   function priorityLabel(value) { return value === "low" ? t("low") : value === "high" ? t("high") : t("medium"); }
-  function sectorLabel(value) { return locale === "fr" ? value : (SECTOR_EN[value] || value || "-"); }
+  function sectorLabel(value) { return CrmTaxonomy.sectorLabel(value, locale); }
   function sourceLabel(value) { return SOURCE_LABELS[value]?.[locale] || value || "-"; }
   function dayKey(date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; }
-  function hasActiveFilters() { return Boolean(filters.query.trim() || filters.status !== "all" || filters.sector !== "all" || filters.source !== "all"); }
+  function hasActiveFilters() { return Boolean(filters.query.trim() || filters.status !== "all" || filters.sector !== "all" || filters.source !== "all" || filters.city || filters.country || (filters.subcategory && filters.subcategory !== "all") || (filters.need && filters.need !== "all")); }
   function icon(name) { return `<svg aria-hidden="true"><use href="#icon-${name}"></use></svg>`; }
 
   for (const key of Object.keys(localStorage)) {
@@ -152,15 +142,29 @@
   }
 
   async function refreshLeads() {
+    const requestVersion = ++leadRequestVersion;
+    const requestedFilters = JSON.stringify(filters);
     const params = new URLSearchParams();
     if (filters.query.trim()) params.set("search", filters.query.trim());
     if (filters.status !== "all") params.set("status", filters.status);
     if (filters.sector !== "all") params.set("sector", filters.sector);
     if (filters.source !== "all") params.set("source", filters.source);
+    if (filters.subcategory && filters.subcategory !== "all") params.set("subcategory", filters.subcategory);
+    if (filters.need && filters.need !== "all") params.set("need", filters.need);
     if (filters.city) params.set("city", filters.city);
     if (filters.country) params.set("country", filters.country);
     const data = await api(`leads${params.toString() ? `?${params}` : ""}`);
+    // A slow previous request must not replace the latest selection.
+    if (requestVersion !== leadRequestVersion || requestedFilters !== JSON.stringify(filters)) return;
     state.leads = data.leads || [];
+    leadPage = 1;
+    selectedLeads.clear();
+    // Keep the complete initial catalog while narrowing the visible result set.
+    if (!hasActiveFilters()) { savedSectors.clear(); savedSources.clear(); }
+    for (const lead of state.leads) {
+      if (lead.businessSector) savedSectors.add(lead.businessSector);
+      if (lead.source) savedSources.add(lead.source);
+    }
   }
 
   async function refreshAppointments() {
@@ -240,39 +244,182 @@
         </div></article>
         <article class="panel source-card"><div class="source-donut" style="--share:${m.total ? Math.round(((data.recent || []).filter((lead) => lead.source === "diagnostic_site").length / Math.max(1,(data.recent || []).length)) * 100) : 0}"></div><div class="source-meta"><p class="eyebrow">${esc(locale === "fr" ? "ACQUISITION" : "ACQUISITION")}</p><h3>${esc(locale === "fr" ? "Leads du site" : "Website leads")}</h3><strong>${(data.recent || []).filter((lead) => lead.source === "diagnostic_site").length}</strong><p>${esc(locale === "fr" ? "Demandes récentes issues du diagnostic en ligne." : "Recent requests captured by the online diagnostic.")}</p></div></article>
       </section>
-      <section class="dashboard-columns"><article class="panel"><div class="panel-header"><div><p class="eyebrow">${esc(t("priorities"))}</p><h2>${esc(t("handleNow"))}</h2></div><span class="count-pill">${data.attention?.length || 0}</span></div><div class="priority-list">${data.attention?.length ? data.attention.map((lead) => `<button class="priority-row" type="button" data-lead-id="${esc(lead.id)}"><span class="priority-indicator ${lead.priority === "high" ? "high" : "normal"}"></span><span><strong>${esc(lead.fullName)}</strong><small>${esc(lead.status === "new" ? t("newToQualify") : lead.status === "follow_up" ? t("followUpAction") : t("highPriority"))}</small></span><em>${esc(lead.company || sectorLabel(lead.businessSector))}</em></button>`).join("") : emptyState("L", t("noPriorityLeads"), t("noPriorityLeadsText"))}</div></article>
-        <article class="panel"><div class="panel-header"><div><p class="eyebrow">${esc(t("agenda"))}</p><h2>${esc(t("upcomingAppointments"))}</h2></div><button class="text-button" data-action="add-appointment" type="button">${esc(t("schedule"))}</button></div><div class="appointment-mini-list">${data.upcoming?.length ? data.upcoming.map((item) => { const date = new Date(item.startsAt); return `<button class="appointment-mini-row" type="button" data-lead-id="${esc(item.leadId)}"><span class="appointment-date"><b>${pad(date.getDate())}</b><small>${esc(new Intl.DateTimeFormat(localeCode(), { month: "short" }).format(date))}</small></span><span><strong>${esc(item.title || t("appointmentTitle"))}</strong><small>${esc(item.lead?.fullName || t("lead"))} - ${esc(formatDateTime(item.startsAt))}</small></span></button>`; }).join("") : emptyState("A", t("noAppointments"), t("noAppointmentsText"))}</div></article></section>
+      <section class="dashboard-columns"><article class="panel"><div class="panel-header"><div><p class="eyebrow">${esc(t("priorities"))}</p><h2>${esc(t("handleNow"))}</h2></div><span class="count-pill">${data.attention?.length || 0}</span></div><div class="priority-list">${data.attention?.length ? data.attention.map((lead) => `<button class="priority-row" type="button" data-lead-id="${esc(lead.id)}"><span class="priority-indicator ${lead.priority === "high" ? "high" : "normal"}"></span><span><strong>${esc(lead.fullName)}</strong><small>${esc(lead.status === "new" ? t("newToQualify") : lead.status === "follow_up" ? t("followUpAction") : t("highPriority"))}</small></span><em>${esc(lead.company || sectorLabel(lead.sectorId || lead.businessSector))}</em></button>`).join("") : emptyState("L", t("noPriorityLeads"), t("noPriorityLeadsText"))}</div></article>
+        <article class="panel"><div class="panel-header"><div><p class="eyebrow">${esc(t("agenda"))}</p><h2>${esc(t("upcomingAppointments"))}</h2></div><button class="text-button" data-action="add-appointment" type="button">${esc(t("schedule"))}</button></div><div class="appointment-mini-list">${data.upcoming?.length ? data.upcoming.map((item) => { const date = new Date(item.startsAt); return `<button class="appointment-mini-row" type="button" data-lead-id="${esc(item.leadId)}"><span class="appointment-date"><b>${pad(date.getDate())}</b><small>${esc(new Intl.DateTimeFormat(localeCode(), { month: "short" }).format(date))}</small></span><span><strong>${esc(item.title || t("appointmentTitle"))}</strong><small>${esc((item.lead?.fullName || t("lead")) + (item.lead ? " · " + sectorLabel(item.lead.sectorId || item.lead.businessSector) : ""))} - ${esc(formatDateTime(item.startsAt))}</small></span></button>`; }).join("") : emptyState("A", t("noAppointments"), t("noAppointmentsText"))}</div></article></section>
       <section class="panel"><div class="panel-header"><div><p class="eyebrow">${esc(t("recent"))}</p><h2>${esc(t("latestLeads"))}</h2></div><button class="text-button" type="button" data-view-link="leads">${esc(t("viewAll"))}</button></div>${renderLeadTable(data.recent || [], false)}</section>
     </div>`;
   }
 
-  function renderLeadTable(leads, includeCreated = true) {
+  function initials(name) {
+    return String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "?";
+  }
+
+  function avatarTone(name) {
+    let hash = 0;
+    for (const char of String(name || "")) hash = (hash * 31 + char.charCodeAt(0)) % 6;
+    return hash + 1;
+  }
+
+  function leadAvatar(lead) {
+    return `<span class="lead-avatar tone-${avatarTone(lead.fullName)}" aria-hidden="true">${esc(initials(lead.fullName))}</span>`;
+  }
+
+  function leadKpis() {
+    const metrics = { ...ZERO_METRICS, ...(state.dashboard?.metrics || {}) };
+    const share = (value) => (metrics.total ? Math.round((value / metrics.total) * 100) : 0);
+    const cards = [
+      { tone: "navy", iconName: "leads", label: t("totalLeads"), value: metrics.total, helper: t("totalHelp"), pct: metrics.total ? 100 : 0 },
+      { tone: "blue", iconName: "plus", label: t("new"), value: metrics.new, helper: t("newHelp"), pct: share(metrics.new) },
+      { tone: "amber", iconName: "clock", label: t("followUp"), value: metrics.followUp, helper: t("followUpHelp"), pct: share(metrics.followUp) },
+      { tone: "violet", iconName: "calendar", label: t("appointment"), value: metrics.appointment, helper: t("appointmentHelp"), pct: share(metrics.appointment) },
+    ];
+    return `<section class="leads-kpis" aria-label="${esc(t("kpiLabel"))}">${cards.map((card) => `<article class="kpi-card tone-${card.tone}"><span class="kpi-icon" aria-hidden="true">${icon(card.iconName)}</span><div class="kpi-body"><p>${esc(card.label)}</p><b>${Number(card.value) || 0}</b><small>${esc(card.helper)}</small></div><span class="kpi-share" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, card.pct))}%"></i></span></article>`).join("")}</section>`;
+  }
+
+  function rowMenu(lead) {
+    return `<div class="row-actions"><button class="row-icon row-menu-toggle" type="button" data-action="row-menu" aria-haspopup="true" aria-expanded="false" aria-label="${esc(t("leadActions"))}">${icon("more")}</button><div class="row-menu" role="menu" hidden><button role="menuitem" type="button" data-action="view-lead" data-lead-id="${esc(lead.id)}">${icon("arrow")}<span>${esc(t("viewLead"))}</span></button><button role="menuitem" type="button" data-action="edit-lead" data-lead-id="${esc(lead.id)}">${icon("edit")}<span>${esc(t("edit"))}</span></button><button role="menuitem" type="button" class="danger" data-action="delete-lead" data-lead-id="${esc(lead.id)}">${icon("trash")}<span>${esc(t("remove"))}</span></button></div></div>`;
+  }
+
+  function pageLeadIds() {
+    const start = (Math.max(1, leadPage) - 1) * leadPageSize;
+    return state.leads.slice(start, start + leadPageSize).map((lead) => lead.id);
+  }
+
+  function pageNumbers(page, pages) {
+    const values = new Set([1, pages, page - 1, page, page + 1]);
+    if (page <= 3) [2, 3, 4].forEach((value) => values.add(value));
+    if (page >= pages - 2) [pages - 1, pages - 2, pages - 3].forEach((value) => values.add(value));
+    const ordered = [...values].filter((value) => value >= 1 && value <= pages).sort((a, b) => a - b);
+    return ordered.reduce((items, value, index) => {
+      if (index > 0 && value - ordered[index - 1] > 1) items.push(null);
+      items.push(value);
+      return items;
+    }, []);
+  }
+
+  function renderSelectionBar() {
+    return `<div class="bulk-bar" data-bulk-bar hidden><span class="bulk-count"><strong data-bulk-count>0</strong> <span>${esc(t("selectedCount"))}</span></span><div class="bulk-actions"><button class="button button-secondary button-sm" type="button" data-action="export-selection">${icon("download")} ${esc(t("exportSelection"))}</button><button class="button button-ghost button-sm" type="button" data-action="clear-selection">${esc(t("clearSelection"))}</button></div></div>`;
+  }
+
+  function renderLeadPagination(total) {
+    const pages = Math.max(1, Math.ceil(total / leadPageSize));
+    const page = Math.min(Math.max(1, leadPage), pages);
+    const from = total ? (page - 1) * leadPageSize + 1 : 0;
+    const to = Math.min(total, page * leadPageSize);
+    const sizes = LEAD_PAGE_SIZES.map((size) => `<option value="${size}" ${size === leadPageSize ? "selected" : ""}>${size}</option>`).join("");
+    const steps = pageNumbers(page, pages).map((value) => value === null
+      ? `<span class="page-gap" aria-hidden="true">…</span>`
+      : `<button class="page-btn ${value === page ? "active" : ""}" type="button" data-action="go-page" data-page="${value}" aria-current="${value === page ? "page" : "false"}" aria-label="${esc(tf("pageNumber", { page: value }))}">${value}</button>`).join("");
+    return `<div class="leads-footer"><p class="leads-range">${esc(tf("showingLeads", { from, to, total }))}</p><div class="leads-pager"><label class="page-size"><select id="leadPageSize" aria-label="${esc(t("perPage"))}">${sizes}</select><span>${esc(t("perPage"))}</span></label><div class="pagination" role="navigation" aria-label="${esc(tf("pageNumber", { page }))}"><button class="page-btn page-prev" type="button" data-action="go-page" data-page="${page - 1}" aria-label="${esc(t("previousPage"))}" ${page <= 1 ? "disabled" : ""}>${icon("arrow")}</button>${steps}<button class="page-btn page-next" type="button" data-action="go-page" data-page="${page + 1}" aria-label="${esc(t("nextPage"))}" ${page >= pages ? "disabled" : ""}>${icon("arrow")}</button></div></div></div>`;
+  }
+
+  function syncSelectionUi() {
+    const bar = document.querySelector("[data-bulk-bar]");
+    const pageIds = pageLeadIds();
+    if (bar) {
+      bar.hidden = selectedLeads.size === 0;
+      const count = bar.querySelector("[data-bulk-count]");
+      if (count) count.textContent = String(selectedLeads.size);
+    }
+    const all = pageIds.length > 0 && pageIds.every((id) => selectedLeads.has(id));
+    const some = pageIds.some((id) => selectedLeads.has(id));
+    const bulkToggle = document.querySelector("[data-select-all]");
+    if (bulkToggle) {
+      bulkToggle.checked = all;
+      bulkToggle.indeterminate = !all && some;
+    }
+    document.querySelectorAll("[data-select-lead]").forEach((input) => {
+      const on = selectedLeads.has(input.dataset.selectLead);
+      input.checked = on;
+      input.closest("tr")?.classList.toggle("is-selected", on);
+    });
+  }
+
+  function closeRowMenus() {
+    document.querySelectorAll(".row-menu.on").forEach((menu) => {
+      menu.classList.remove("on");
+      menu.hidden = true;
+      menu.removeAttribute("style");
+    });
+    document.querySelectorAll('.row-menu-toggle[aria-expanded="true"]').forEach((button) => button.setAttribute("aria-expanded", "false"));
+  }
+
+  function positionRowMenu(menu, button) {
+    const rect = button.getBoundingClientRect();
+    const width = menu.offsetWidth;
+    const height = menu.offsetHeight;
+    const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+    const top = rect.bottom + height + 10 > window.innerHeight ? Math.max(8, rect.top - height - 6) : rect.bottom + 6;
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+  }
+
+  function renderLeadTable(leads, includeCreated = true, options = {}) {
     if (!leads.length) {
       const filtered = hasActiveFilters();
       return emptyState("L", filtered ? t("noLeadsFound") : t("noLeads"), filtered ? t("noLeadsFoundText") : t("noLeadsText"));
     }
-    return `<div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>${esc(t("lead"))}</th><th>${esc(t("contact"))}</th><th>${esc(t("sector"))}</th><th>${esc(t("source"))}</th><th>${esc(t("status"))}</th><th>${esc(t("priority"))}</th>${includeCreated ? `<th>${esc(t("created"))}</th>` : ""}</tr></thead><tbody>${leads.map((lead) => `<tr data-lead-id="${esc(lead.id)}"><td class="lead-name"><strong>${esc(lead.fullName)}</strong><small>${esc(lead.company || lead.city || "-")}</small></td><td><span class="nowrap">${esc(formatPhone(lead.phone))}</span><br><span class="muted">${esc(lead.email || "-")}</span></td><td>${esc(sectorLabel(lead.businessSector))}</td><td>${esc(sourceLabel(lead.source))}</td><td>${statusChip(lead.status)}</td><td>${priorityChip(lead.priority)}</td>${includeCreated ? `<td class="muted nowrap">${esc(formatDate(lead.createdAt))}</td>` : ""}</tr>`).join("")}</tbody></table></div><div class="lead-cards">${leads.map((lead) => `<button class="lead-card" type="button" data-lead-id="${esc(lead.id)}"><div class="lead-card-head"><div><h3>${esc(lead.fullName)}</h3><p>${esc(lead.company || sectorLabel(lead.businessSector))}</p></div>${statusChip(lead.status)}</div><div class="lead-card-meta"><div><small>${esc(t("phone"))}</small><strong>${esc(formatPhone(lead.phone))}</strong></div><div><small>${esc(t("priority"))}</small><strong>${esc(priorityLabel(lead.priority))}</strong></div><div><small>${esc(t("sector"))}</small><strong>${esc(sectorLabel(lead.businessSector))}</strong></div><div><small>${esc(t("source"))}</small><strong>${esc(sourceLabel(lead.source))}</strong></div></div></button>`).join("")}</div>`;
+    const interactive = Boolean(options.interactive);
+    const allSelected = interactive && leads.every((lead) => selectedLeads.has(lead.id));
+    const head = `<tr>${interactive ? `<th class="col-check"><label class="row-check"><input type="checkbox" data-select-all aria-label="${esc(t("selectAll"))}" ${allSelected ? "checked" : ""}></label></th>` : ""}<th>${esc(t("lead"))} / ${esc(t("company"))}</th><th>${esc(t("contact"))}</th><th>${esc(t("sector"))}</th><th>${esc(t("source"))}</th><th>${esc(t("status"))}</th><th>${esc(t("priority"))}</th>${includeCreated ? `<th class="col-created">${esc(t("created"))}</th>` : ""}${interactive ? `<th class="col-actions"><span class="row-menu-label">${esc(t("leadActions"))}</span></th>` : ""}</tr>`;
+    const rows = leads.map((lead) => {
+      const selected = interactive && selectedLeads.has(lead.id);
+      const sector = lead.sectorId || lead.businessSector;
+      const subcategory = CrmTaxonomy.subcategoryLabel(sector, lead.businessSubcategory, locale);
+      return `<tr data-lead-id="${esc(lead.id)}" class="${selected ? "is-selected" : ""}">${interactive ? `<td class="col-check"><label class="row-check"><input type="checkbox" data-select-lead="${esc(lead.id)}" aria-label="${esc(lead.fullName)}" ${selected ? "checked" : ""}></label></td>` : ""}<td class="lead-name"><div class="lead-identity">${leadAvatar(lead)}<div><strong>${esc(lead.fullName)}</strong><small>${esc(lead.company || lead.city || "-")}</small></div></div></td><td class="lead-contact"><span class="contact-line">${icon("phone")}<span>${esc(formatPhone(lead.phone))}</span></span><span class="contact-line">${icon("mail")}<span>${esc(lead.email || "-")}</span></span></td><td class="lead-sector"><strong>${esc(sectorLabel(sector))}</strong><small>${esc(subcategory)}</small></td><td class="lead-source"><span>${esc(sourceLabel(lead.source))}</span></td><td class="cell-chip">${statusChip(lead.status)}</td><td class="cell-chip">${priorityChip(lead.priority)}</td>${includeCreated ? `<td class="muted nowrap col-created">${esc(formatDate(lead.createdAt))}</td>` : ""}${interactive ? `<td class="col-actions">${rowMenu(lead)}</td>` : ""}</tr>`;
+    }).join("");
+    const cards = leads.map((lead) => `<button class="lead-card" type="button" data-lead-id="${esc(lead.id)}"><div class="lead-card-head"><div class="lead-identity">${leadAvatar(lead)}<div><h3>${esc(lead.fullName)}</h3><p>${esc(lead.company || sectorLabel(lead.sectorId || lead.businessSector))}</p></div></div>${statusChip(lead.status)}</div><div class="lead-card-meta"><div><small>${esc(t("phone"))}</small><strong>${esc(formatPhone(lead.phone))}</strong></div><div><small>${esc(t("priority"))}</small><strong>${esc(priorityLabel(lead.priority))}</strong></div><div><small>${esc(t("sector"))}</small><strong>${esc(sectorLabel(lead.sectorId || lead.businessSector))}</strong></div><div><small>${esc(t("source"))}</small><strong>${esc(sourceLabel(lead.source))}</strong></div></div></button>`).join("");
+    return `<div class="table-wrap desktop-table"><table class="data-table leads-table"><thead>${head}</thead><tbody>${rows}</tbody></table></div><div class="lead-cards">${cards}</div>`;
   }
 
   function renderLeads() {
     if (state.loading) return loadingState(t("loadingCrm"));
     if (state.error) return errorState(state.error);
-    const sectorOptions = SECTORS.map((value) => `<option value="${esc(value)}" ${filters.sector === value ? "selected" : ""}>${esc(sectorLabel(value))}</option>`).join("");
-    const sourceOptions = SOURCES.map((value) => `<option value="${esc(value)}" ${filters.source === value ? "selected" : ""}>${esc(sourceLabel(value))}</option>`).join("");
-    return `<div class="page-stack"><section class="page-header"><div><p class="eyebrow">${esc(t("leadsEyebrow"))}</p><h1>${esc(t("leadsTitle"))}</h1><p>${esc(t("leadsDescription"))}</p></div><div class="header-actions transfer-actions"><button class="button button-secondary" data-action="import-leads" type="button">${icon("upload")} ${esc(locale === "fr" ? "Importer" : "Import")}</button><button class="button button-secondary" data-action="export-leads" type="button">${icon("download")} ${esc(locale === "fr" ? "Exporter" : "Export")}</button><button class="button" data-action="add-lead" type="button">${icon("plus")} ${esc(t("newLead").replace(/^\+\s*/, ""))}</button></div></section><div class="status-tabs" role="tablist" aria-label="${esc(t("status"))}"><button role="tab" aria-selected="${filters.status === "all"}" type="button" data-status-tab="all" class="${filters.status === "all" ? "active" : ""}">${esc(t("allStatuses"))}</button>${STATUS_ORDER.map((value) => `<button role="tab" aria-selected="${filters.status === value}" type="button" data-status-tab="${value}" class="${filters.status === value ? "active" : ""}">${esc(statusLabel(value))}</button>`).join("")}</div><section class="panel"><div class="data-toolbar"><label class="toolbar-search"><span>${icon("search")}</span><input id="leadSearch" value="${esc(filters.query)}" placeholder="${esc(t("search"))}" autocomplete="off"></label><div class="filter-controls"><span class="filter-label">${esc(t("filters"))}</span><select id="sectorFilter"><option value="all">${esc(t("allSectors"))}</option>${sectorOptions}</select><select id="sourceFilter"><option value="all">${esc(t("allSources"))}</option>${sourceOptions}</select><button class="button button-ghost button-sm" data-action="clear-filters" type="button">${esc(t("clear"))}</button></div></div><div class="panel-header"><div><p class="eyebrow">${esc(t("lead"))}</p><h2>${state.leads.length} ${esc(t("results"))}</h2></div><span class="count-pill">${state.leads.length}</span></div>${renderLeadTable(state.leads, true)}</section></div>`;
+    const pages = Math.max(1, Math.ceil(state.leads.length / leadPageSize));
+    const page = Math.min(Math.max(1, leadPage), pages);
+    const visible = state.leads.slice((page - 1) * leadPageSize, (page - 1) * leadPageSize + leadPageSize);
+    const sectorOptions = [...SECTORS, ...[...savedSectors].filter((value) => !CrmTaxonomy.sectorId(value))].map((value) => `<option value="${esc(value)}" ${filters.sector === value ? "selected" : ""}>${esc(sectorLabel(value))}</option>`).join("");
+    const sourceOptions = [...new Set([...savedSources, ...(filters.source !== "all" ? [filters.source] : [])])].sort((a, b) => sourceLabel(a).localeCompare(sourceLabel(b), locale)).map((value) => `<option value="${esc(value)}" ${filters.source === value ? "selected" : ""}>${esc(sourceLabel(value))}</option>`).join("");
+    const sectorSubcategories = filters.sector && filters.sector !== "all" ? CrmTaxonomy.subcategories(filters.sector) : [];
+    const subcategoryOptions = sectorSubcategories.length
+      ? sectorSubcategories.map((item) => `<option value="${esc(item.id)}" ${filters.subcategory === item.id ? "selected" : ""}>${esc(item[locale] || item.en)}</option>`).join("")
+      : CrmTaxonomy.SECTORS.map((sector) => `<optgroup label="${esc(sector[locale] || sector.en)}">${sector.subcategories.map((item) => `<option value="${esc(item.id)}" ${filters.subcategory === item.id ? "selected" : ""}>${esc(item[locale] || item.en)}</option>`).join("")}</optgroup>`).join("");
+    const needOptions = CrmTaxonomy.NEEDS.map((need) => `<option value="${esc(need.id)}" ${filters.need === need.id ? "selected" : ""}>${esc(need[locale] || need.en)}</option>`).join("");
+    const statusOptions = STATUS_ORDER.map((value) => `<option value="${esc(value)}" ${filters.status === value ? "selected" : ""}>${esc(statusLabel(value))}</option>`).join("");
+    return `<div class="page-stack leads-page">
+      <section class="page-header leads-head"><div><p class="eyebrow">${esc(t("leadsEyebrow"))}</p><h1>${esc(t("leadsTitle"))}</h1><p>${esc(t("leadsDescription"))}</p></div><div class="header-actions transfer-actions"><button class="button button-secondary" data-action="import-leads" type="button">${icon("upload")} ${esc(locale === "fr" ? "Importer" : "Import")}</button><button class="button button-secondary" data-action="export-leads" type="button">${icon("download")} ${esc(locale === "fr" ? "Exporter" : "Export")}</button><button class="button" data-action="add-lead" type="button">${icon("plus")} ${esc(t("newLead").replace(/^\+\s*/, ""))}</button></div></section>
+      ${leadKpis()}
+      <section class="panel leads-panel">
+        <div class="data-toolbar leads-toolbar">
+          <label class="toolbar-search"><span>${icon("search")}</span><input id="leadSearch" value="${esc(filters.query)}" placeholder="${esc(t("search"))}" autocomplete="off" aria-label="${esc(t("search"))}"></label>
+          <div class="filter-controls leads-filters">
+            <label class="filter-field"><span>${esc(t("sector"))}</span><select id="sectorFilter"><option value="all">${esc(t("allSectors"))}</option>${sectorOptions}</select></label>
+            <label class="filter-field"><span>${esc(t("status"))}</span><select id="statusFilter"><option value="all">${esc(t("allStatuses"))}</option>${statusOptions}</select></label>
+            <label class="filter-field"><span>${esc(t("subcategory"))}</span><select id="subcategoryFilter"><option value="all">${esc(t("allSubcategories"))}</option>${subcategoryOptions}</select></label>
+            <label class="filter-field"><span>${esc(t("marketingNeed"))}</span><select id="needFilter"><option value="all">${esc(t("allNeeds"))}</option>${needOptions}</select></label>
+            <label class="filter-field"><span>${esc(t("source"))}</span><select id="sourceFilter"><option value="all">${esc(t("allSources"))}</option>${sourceOptions}</select></label>
+          </div>
+          <div class="toolbar-actions"><button class="text-button filter-reset" data-action="clear-filters" type="button">${esc(t("resetFilters"))}</button><button class="button button-secondary button-sm filter-toggle" data-action="toggle-more-filters" type="button" aria-expanded="${moreFiltersOpen}">${icon("filter")} ${esc(moreFiltersOpen ? t("fewerFilters") : t("moreFilters"))}</button></div>
+        </div>
+        <div class="lead-extra-filters" ${moreFiltersOpen ? "" : "hidden"}></div>
+        ${renderSelectionBar()}
+        ${renderLeadTable(visible, true, { interactive: true })}
+        ${state.leads.length ? renderLeadPagination(state.leads.length) : ""}
+      </section>
+    </div>`;
   }
 
   function renderAppointments() {
     if (state.loading) return loadingState(t("loadingCrm"));
     if (state.error) return errorState(state.error);
-    const items = [...state.appointments].sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
+    const items = state.appointments.filter(item => appointmentSector === "all" || (item.lead?.sectorId || CrmTaxonomy.sectorId(item.lead?.businessSector)) === appointmentSector).sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
     const year = currentCalendarDate.getFullYear(), month = currentCalendarDate.getMonth();
     const first = new Date(year, month, 1), gridStart = new Date(year, month, 1 - ((first.getDay() + 6) % 7));
     const weekdays = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(localeCode(), { weekday: "short" }).format(new Date(2026, 0, 5 + index)));
     const days = Array.from({ length: 42 }, (_, index) => { const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index); const key = dayKey(date); const events = items.filter((item) => dayKey(new Date(item.startsAt)) === key); return `<div class="calendar-day ${date.getMonth() !== month ? "outside" : ""} ${key === dayKey(new Date()) ? "today" : ""}"><span class="calendar-number">${date.getDate()}</span><div class="calendar-events">${events.map((item) => `<button class="calendar-event ${item.status === "completed" ? "completed" : ""}" type="button" ${item.leadId ? `data-lead-id="${esc(item.leadId)}"` : ""}>${pad(new Date(item.startsAt).getHours())}:${pad(new Date(item.startsAt).getMinutes())} ${esc(item.title || t("appointmentTitle"))}</button>`).join("")}</div></div>`; });
     const monthLabel = new Intl.DateTimeFormat(localeCode(), { month: "long", year: "numeric" }).format(first);
     const scheduled = items.filter((item) => item.status === "scheduled").length, completed = items.filter((item) => item.status === "completed").length;
-    return `<div class="page-stack"><section class="page-header"><div><p class="eyebrow">${esc(t("appointmentsEyebrow"))}</p><h1>${esc(t("appointmentsTitle"))}</h1><p>${esc(t("appointmentsDescription"))}</p></div><div class="header-actions"><button class="button" data-action="add-appointment" type="button">${icon("plus")} ${esc(t("scheduleAppointment").replace(/^\+\s*/, ""))}</button></div></section><section class="appointments-layout"><article class="panel"><div class="calendar-toolbar"><h2>${esc(monthLabel)}</h2><div class="calendar-actions"><button class="button button-secondary button-sm" data-action="calendar-prev" type="button" aria-label="${esc(t("previous"))}">&larr;</button><button class="button button-secondary button-sm" data-action="calendar-today" type="button">${esc(t("goToday"))}</button><button class="button button-secondary button-sm" data-action="calendar-next" type="button" aria-label="${esc(t("next"))}">&rarr;</button></div></div><div class="calendar-grid">${weekdays.map((day) => `<div class="calendar-weekday">${esc(day)}</div>`).join("")}${days.join("")}</div></article><aside class="panel appointment-summary"><h3>${esc(locale === "fr" ? "Vue d’ensemble" : "Overview")}</h3><div class="summary-stat"><span>${esc(t("scheduled"))}</span><strong>${scheduled}</strong></div><div class="summary-stat"><span>${esc(t("completed"))}</span><strong>${completed}</strong></div><div class="summary-stat"><span>${esc(t("today"))}</span><strong>${items.filter((item) => dayKey(new Date(item.startsAt)) === dayKey(new Date())).length}</strong></div></aside></section><section class="panel"><div class="panel-header"><div><p class="eyebrow">${esc(t("agenda"))}</p><h2>${items.length} ${esc(t("appointments"))}</h2></div><span class="count-pill">${items.length}</span></div>${items.length ? `<div class="appointment-list">${items.map((item) => { const date = new Date(item.startsAt); return `<div class="appointment-row"><div class="appointment-time"><strong>${pad(date.getHours())}:${pad(date.getMinutes())}</strong><small>${esc(formatDate(item.startsAt))}</small></div><div><h3>${esc(item.title || t("appointmentTitle"))}</h3><p>${esc(item.notes || "-")}</p></div><div class="appointment-lead">${item.leadId ? `<button class="text-button" type="button" data-lead-id="${esc(item.leadId)}">${esc(item.lead?.fullName || t("lead"))}</button>` : `<span class="muted">-</span>`}</div><div class="appointment-status"><span class="status-chip ${item.status === "completed" ? "status-won" : item.status === "cancelled" ? "status-not_interested" : item.status === "no_show" ? "status-no_show" : "status-appointment"}">${esc(appointmentStatusLabel(item.status))}</span></div><div class="appointment-actions">${item.status === "scheduled" ? `<button class="mini-action" data-action="complete-appointment" data-appointment-id="${esc(item.id)}" type="button">${esc(t("markComplete"))}</button>` : ""}<button class="row-icon" data-action="edit-appointment" data-appointment-id="${esc(item.id)}" type="button" aria-label="${esc(t("edit"))}">${icon("edit")}</button><button class="row-icon danger" data-action="delete-appointment" data-appointment-id="${esc(item.id)}" type="button" aria-label="${esc(t("remove"))}">${icon("trash")}</button></div></div>`; }).join("")}</div>` : emptyState("A", t("noAppointments"), t("noAppointmentsText"))}</section></div>`;
+    return `<div class="page-stack"><section class="page-header"><div><p class="eyebrow">${esc(t("appointmentsEyebrow"))}</p><h1>${esc(t("appointmentsTitle"))}</h1><p>${esc(t("appointmentsDescription"))}</p></div><div class="header-actions"><button class="button" data-action="add-appointment" type="button">${icon("plus")} ${esc(t("scheduleAppointment").replace(/^\+\s*/, ""))}</button></div></section><section class="appointments-layout"><article class="panel"><div class="calendar-toolbar"><h2>${esc(monthLabel)}</h2><div class="calendar-actions"><button class="button button-secondary button-sm" data-action="calendar-prev" type="button" aria-label="${esc(t("previous"))}">&larr;</button><button class="button button-secondary button-sm" data-action="calendar-today" type="button">${esc(t("goToday"))}</button><button class="button button-secondary button-sm" data-action="calendar-next" type="button" aria-label="${esc(t("next"))}">&rarr;</button></div></div><div class="calendar-grid">${weekdays.map((day) => `<div class="calendar-weekday">${esc(day)}</div>`).join("")}${days.join("")}</div></article><aside class="panel appointment-summary"><h3>${esc(locale === "fr" ? "Vue d’ensemble" : "Overview")}</h3><div class="summary-stat"><span>${esc(t("scheduled"))}</span><strong>${scheduled}</strong></div><div class="summary-stat"><span>${esc(t("completed"))}</span><strong>${completed}</strong></div><div class="summary-stat"><span>${esc(t("today"))}</span><strong>${items.filter((item) => dayKey(new Date(item.startsAt)) === dayKey(new Date())).length}</strong></div></aside></section><section class="panel"><div class="panel-header"><div><p class="eyebrow">${esc(t("agenda"))}</p><h2>${items.length} ${esc(t("appointments"))}</h2></div><span class="count-pill">${items.length}</span></div>${items.length ? `<div class="appointment-list">${items.map((item) => { const date = new Date(item.startsAt); return `<div class="appointment-row"><div class="appointment-time"><strong>${pad(date.getHours())}:${pad(date.getMinutes())}</strong><small>${esc(formatDate(item.startsAt))}</small></div><div><h3>${esc(item.title || t("appointmentTitle"))}</h3><p>${esc(item.notes || "-")}</p></div><div class="appointment-lead">${item.leadId ? `<button class="text-button" type="button" data-lead-id="${esc(item.leadId)}">${esc((item.lead?.fullName || t("lead")) + (item.lead ? " · " + sectorLabel(item.lead.sectorId || item.lead.businessSector) : ""))}</button>` : `<span class="muted">-</span>`}</div><div class="appointment-status"><span class="status-chip ${item.status === "completed" ? "status-won" : item.status === "cancelled" ? "status-not_interested" : item.status === "no_show" ? "status-no_show" : "status-appointment"}">${esc(appointmentStatusLabel(item.status))}</span></div><div class="appointment-actions">${item.status === "scheduled" ? `<button class="mini-action" data-action="complete-appointment" data-appointment-id="${esc(item.id)}" type="button">${esc(t("markComplete"))}</button>` : ""}<button class="row-icon" data-action="edit-appointment" data-appointment-id="${esc(item.id)}" type="button" aria-label="${esc(t("edit"))}">${icon("edit")}</button><button class="row-icon danger" data-action="delete-appointment" data-appointment-id="${esc(item.id)}" type="button" aria-label="${esc(t("remove"))}">${icon("trash")}</button></div></div>`; }).join("")}</div>` : emptyState("A", t("noAppointments"), t("noAppointmentsText"))}</section></div>`;
   }
 
   function renderCalendar() {
@@ -316,7 +463,11 @@
     else globalSearch.value = filters.query;
     content.innerHTML = currentView === "dashboard" ? renderDashboard() : currentView === "leads" ? renderLeads() : currentView === "intelligence" ? window.CrmIntelligence.render({ locale }) : currentView === "appointments" ? renderAppointments() : renderSettings();
     if (currentView === "intelligence") window.CrmIntelligence.mount({ locale });
-    if (currentView === "leads" && window.CrmDiscovery) content.querySelector(".data-toolbar")?.insertAdjacentHTML("afterend", window.CrmDiscovery.filters(filters, locale).replaceAll('id="intel', 'id="leadLocation').replaceAll('data-intel-action=', 'data-action='));
+    if (currentView === "dashboard" && state.dashboard) content.querySelector(".page-stack")?.insertAdjacentHTML("beforeend", window.CrmClassification.analytics(state.dashboard.sectors, locale));
+    if (currentView === "leads") syncSelectionUi();
+    if (currentView === "leads" && window.CrmDiscovery) content.querySelector(".lead-extra-filters")?.insertAdjacentHTML("afterbegin", window.CrmDiscovery.filters(filters, locale).replaceAll('id="intel', 'id="leadLocation').replaceAll('data-intel-action=', 'data-action='));
+    if (currentView === "appointments") content.querySelector(".page-header .header-actions")?.insertAdjacentHTML("afterbegin", `<label>${esc(t("sector"))}<select id="appointmentSector"><option value="all">${esc(t("allSectors"))}</option>${SECTORS.map(id=>`<option value="${id}"${appointmentSector===id?' selected':''}>${esc(sectorLabel(id))}</option>`).join('')}</select></label>`);
+    if (currentView === "settings") content.insertAdjacentHTML("beforeend", `<section class="panel"><h2>${locale === "fr" ? "Classification" : "Classification"}</h2><p>${locale === "fr" ? "14 secteurs officiels. Taxonomie versionnée ; les changements passent par une migration contrôlée." : "14 official sectors. Version-controlled taxonomy; changes require a reviewed migration."}</p></section>`);
     document.title = `${t(currentView)} | Elboubakry Leads CRM`;
   }
 
@@ -332,7 +483,8 @@
 
   function renderLeadDrawer(lead, notes = [], appointments = []) {
     const whatsappPhone = normalizePhone(lead.phone);
-    drawer.innerHTML = `<div class="drawer-header"><div><p class="eyebrow">${esc(t("leadProfile"))}</p><h2 id="drawerTitle">${esc(lead.fullName)}</h2><p>${esc(lead.company || sectorLabel(lead.businessSector))}</p></div><div class="drawer-header-actions"><button class="icon-action" type="button" data-action="edit-lead" data-lead-id="${esc(lead.id)}" aria-label="${esc(t("edit"))}">${icon("edit")}</button><button class="icon-action danger" type="button" data-action="delete-lead" data-lead-id="${esc(lead.id)}" aria-label="${esc(t("remove"))}">${icon("trash")}</button><button class="close-button" type="button" data-action="close-drawer" aria-label="${esc(t("close"))}">X</button></div></div><div class="drawer-body"><section class="drawer-section"><h3>${esc(t("actions"))}</h3><div class="action-grid">${whatsappPhone ? `<a class="contact-action" href="https://wa.me/${esc(whatsappPhone)}" target="_blank" rel="noopener noreferrer">${esc(t("whatsapp"))}</a><a class="contact-action" href="tel:+${esc(whatsappPhone)}">${esc(t("call"))}</a>` : `<span class="contact-action muted">${esc(t("whatsapp"))}</span><span class="contact-action muted">${esc(t("call"))}</span>`}${lead.email ? `<a class="contact-action" href="mailto:${esc(lead.email)}">${esc(t("emailAction"))}</a>` : `<span class="contact-action muted">${esc(t("emailAction"))}</span>`}</div></section><section class="drawer-section"><h3>${esc(t("leadInfo"))}</h3><div class="detail-grid"><div class="detail-box"><small>${esc(t("phone"))}</small><strong>${esc(formatPhone(lead.phone))}</strong></div><div class="detail-box"><small>${esc(t("email"))}</small><strong>${esc(lead.email || "-")}</strong></div><div class="detail-box"><small>${esc(t("company"))}</small><strong>${esc(lead.company || "-")}</strong></div><div class="detail-box"><small>${esc(t("city"))}</small><strong>${esc(lead.city || "-")}</strong></div><div class="detail-box"><small>${esc(t("sector"))}</small><strong>${esc(sectorLabel(lead.businessSector))}</strong></div><div class="detail-box"><small>${esc(t("source"))}</small><strong>${esc(sourceLabel(lead.source))}</strong></div></div>${lead.message ? `<div class="detail-box" style="margin-top:10px"><small>${esc(t("message"))}</small><strong>${esc(lead.message)}</strong></div>` : ""}</section><section class="drawer-section"><h3>${esc(t("leadState"))}</h3><div class="drawer-selects"><label>${esc(t("status"))}<select class="field-control" data-lead-status="${esc(lead.id)}">${STATUS_ORDER.map((value) => `<option value="${value}" ${lead.status === value ? "selected" : ""}>${esc(statusLabel(value))}</option>`).join("")}</select></label><label>${esc(t("priority"))}<select class="field-control" data-lead-priority="${esc(lead.id)}">${PRIORITIES.map((value) => `<option value="${value}" ${lead.priority === value ? "selected" : ""}>${esc(priorityLabel(value))}</option>`).join("")}</select></label></div></section><section class="drawer-section"><h3>${esc(t("leadNotes"))}</h3><div class="note-list">${notes.length ? notes.map((note) => `<div class="note-item"><div><p>${esc(note.body)}</p><small>${esc(formatDateTime(note.createdAt))}</small></div><button class="row-icon danger" type="button" data-action="delete-note" data-note-id="${esc(note.id)}" data-parent-id="${esc(lead.id)}" aria-label="${esc(t("remove"))}">${icon("trash")}</button></div>`).join("") : `<p class="muted">${esc(t("noNotes"))}</p>`}</div><form class="note-form" data-note-form="${esc(lead.id)}"><label>${esc(t("addNote"))}<textarea name="note" maxlength="1000" placeholder="${esc(t("notePlaceholder"))}"></textarea></label><button class="button button-sm" type="submit">${esc(t("addNote"))}</button></form></section><section class="drawer-section"><h3>${esc(t("appointments"))}</h3>${appointments.length ? `<div class="note-list">${appointments.map((item) => `<div class="note-item"><div><p><strong>${esc(item.title || t("appointmentTitle"))}</strong></p><small>${esc(formatDateTime(item.startsAt))} - ${esc(appointmentStatusLabel(item.status))}</small></div><div class="inline-actions"><button class="row-icon" type="button" data-action="edit-appointment" data-appointment-id="${esc(item.id)}" aria-label="${esc(t("edit"))}">${icon("edit")}</button><button class="row-icon danger" type="button" data-action="delete-appointment" data-appointment-id="${esc(item.id)}" aria-label="${esc(t("remove"))}">${icon("trash")}</button></div></div>`).join("")}</div>` : `<p class="muted">${esc(t("noAppointments"))}</p>`}<button class="button button-secondary button-sm" type="button" data-action="add-appointment" data-lead-id="${esc(lead.id)}">${esc(t("schedule"))}</button></section><section class="drawer-section"><h3>${esc(t("attribution"))}</h3><div class="detail-grid"><div class="detail-box"><small>${esc(t("landing"))}</small><strong>${esc(lead.landingPageUrl || "-")}</strong></div><div class="detail-box"><small>${esc(t("referrer"))}</small><strong>${esc(lead.referrer || "-")}</strong></div><div class="detail-box"><small>${esc(t("utmSource"))}</small><strong>${esc(lead.utmSource || "-")}</strong></div><div class="detail-box"><small>${esc(t("utmMedium"))}</small><strong>${esc(lead.utmMedium || "-")}</strong></div><div class="detail-box"><small>${esc(t("utmCampaign"))}</small><strong>${esc(lead.utmCampaign || "-")}</strong></div><div class="detail-box"><small>${esc(t("nextFollowUp"))}</small><strong>${esc(lead.nextFollowUpAt ? formatDateTime(lead.nextFollowUpAt) : "-")}</strong></div></div></section></div>`;
+    drawer.innerHTML = `<div class="drawer-header"><div><p class="eyebrow">${esc(t("leadProfile"))}</p><h2 id="drawerTitle">${esc(lead.fullName)}</h2><p>${esc(lead.company || sectorLabel(lead.sectorId || lead.businessSector))}</p></div><div class="drawer-header-actions"><button class="icon-action" type="button" data-action="edit-lead" data-lead-id="${esc(lead.id)}" aria-label="${esc(t("edit"))}">${icon("edit")}</button><button class="icon-action danger" type="button" data-action="delete-lead" data-lead-id="${esc(lead.id)}" aria-label="${esc(t("remove"))}">${icon("trash")}</button><button class="close-button" type="button" data-action="close-drawer" aria-label="${esc(t("close"))}">X</button></div></div><div class="drawer-body"><section class="drawer-section"><h3>${esc(t("actions"))}</h3><div class="action-grid">${whatsappPhone ? `<a class="contact-action" href="https://wa.me/${esc(whatsappPhone)}" target="_blank" rel="noopener noreferrer">${esc(t("whatsapp"))}</a><a class="contact-action" href="tel:+${esc(whatsappPhone)}">${esc(t("call"))}</a>` : `<span class="contact-action muted">${esc(t("whatsapp"))}</span><span class="contact-action muted">${esc(t("call"))}</span>`}${lead.email ? `<a class="contact-action" href="mailto:${esc(lead.email)}">${esc(t("emailAction"))}</a>` : `<span class="contact-action muted">${esc(t("emailAction"))}</span>`}</div></section><section class="drawer-section"><h3>${esc(t("leadInfo"))}</h3><div class="detail-grid"><div class="detail-box"><small>${esc(t("phone"))}</small><strong>${esc(formatPhone(lead.phone))}</strong></div><div class="detail-box"><small>${esc(t("email"))}</small><strong>${esc(lead.email || "-")}</strong></div><div class="detail-box"><small>${esc(t("company"))}</small><strong>${esc(lead.company || "-")}</strong></div><div class="detail-box"><small>${esc(t("city"))}</small><strong>${esc(lead.city || "-")}</strong></div><div class="detail-box"><small>${esc(t("sector"))}</small><strong>${esc(sectorLabel(lead.sectorId || lead.businessSector))}</strong></div><div class="detail-box"><small>${esc(t("source"))}</small><strong>${esc(sourceLabel(lead.source))}</strong></div></div>${lead.message ? `<div class="detail-box" style="margin-top:10px"><small>${esc(t("message"))}</small><strong>${esc(lead.message)}</strong></div>` : ""}</section><section class="drawer-section"><h3>${esc(t("leadState"))}</h3><div class="drawer-selects"><label>${esc(t("status"))}<select class="field-control" data-lead-status="${esc(lead.id)}">${STATUS_ORDER.map((value) => `<option value="${value}" ${lead.status === value ? "selected" : ""}>${esc(statusLabel(value))}</option>`).join("")}</select></label><label>${esc(t("priority"))}<select class="field-control" data-lead-priority="${esc(lead.id)}">${PRIORITIES.map((value) => `<option value="${value}" ${lead.priority === value ? "selected" : ""}>${esc(priorityLabel(value))}</option>`).join("")}</select></label></div></section><section class="drawer-section"><h3>${esc(t("leadNotes"))}</h3><div class="note-list">${notes.length ? notes.map((note) => `<div class="note-item"><div><p>${esc(note.body)}</p><small>${esc(formatDateTime(note.createdAt))}</small></div><button class="row-icon danger" type="button" data-action="delete-note" data-note-id="${esc(note.id)}" data-parent-id="${esc(lead.id)}" aria-label="${esc(t("remove"))}">${icon("trash")}</button></div>`).join("") : `<p class="muted">${esc(t("noNotes"))}</p>`}</div><form class="note-form" data-note-form="${esc(lead.id)}"><label>${esc(t("addNote"))}<textarea name="note" maxlength="1000" placeholder="${esc(t("notePlaceholder"))}"></textarea></label><button class="button button-sm" type="submit">${esc(t("addNote"))}</button></form></section><section class="drawer-section"><h3>${esc(t("appointments"))}</h3>${appointments.length ? `<div class="note-list">${appointments.map((item) => `<div class="note-item"><div><p><strong>${esc(item.title || t("appointmentTitle"))}</strong></p><small>${esc(formatDateTime(item.startsAt))} - ${esc(appointmentStatusLabel(item.status))}</small></div><div class="inline-actions"><button class="row-icon" type="button" data-action="edit-appointment" data-appointment-id="${esc(item.id)}" aria-label="${esc(t("edit"))}">${icon("edit")}</button><button class="row-icon danger" type="button" data-action="delete-appointment" data-appointment-id="${esc(item.id)}" aria-label="${esc(t("remove"))}">${icon("trash")}</button></div></div>`).join("")}</div>` : `<p class="muted">${esc(t("noAppointments"))}</p>`}<button class="button button-secondary button-sm" type="button" data-action="add-appointment" data-lead-id="${esc(lead.id)}">${esc(t("schedule"))}</button></section><section class="drawer-section"><h3>${esc(t("attribution"))}</h3><div class="detail-grid"><div class="detail-box"><small>${esc(t("landing"))}</small><strong>${esc(lead.landingPageUrl || "-")}</strong></div><div class="detail-box"><small>${esc(t("referrer"))}</small><strong>${esc(lead.referrer || "-")}</strong></div><div class="detail-box"><small>${esc(t("utmSource"))}</small><strong>${esc(lead.utmSource || "-")}</strong></div><div class="detail-box"><small>${esc(t("utmMedium"))}</small><strong>${esc(lead.utmMedium || "-")}</strong></div><div class="detail-box"><small>${esc(t("utmCampaign"))}</small><strong>${esc(lead.utmCampaign || "-")}</strong></div><div class="detail-box"><small>${esc(t("nextFollowUp"))}</small><strong>${esc(lead.nextFollowUpAt ? formatDateTime(lead.nextFollowUpAt) : "-")}</strong></div></div></section></div>`;
+    drawer.querySelector(".drawer-body")?.insertAdjacentHTML("afterbegin", window.CrmClassification.details(lead, locale));
   }
 
   async function openLead(id) {
@@ -387,7 +539,7 @@
     const parsed = transferState.parsed;
     const sheet = parsed.sheets.find((item) => item.name === parsed.selectedSheet) || parsed.sheets[0];
     const previewRows = sheet.rows.slice(sheet.headerRow + 1, sheet.headerRow + 5);
-    return `<div class="transfer-wizard"><div class="modal-header"><div><p class="eyebrow">${esc(locale === "fr" ? "ÉTAPE 2 SUR 4" : "STEP 2 OF 4")}</p><h2 id="modalTitle">${esc(locale === "fr" ? "Associer les colonnes" : "Map spreadsheet fields")}</h2><p class="modal-subtitle">${esc(parsed.fileName)}</p></div><button class="close-button" type="button" data-action="close-modal" aria-label="${esc(t("close"))}">X</button></div><div class="modal-body"><div class="wizard-steps"><span class="done">1. ${esc(locale === "fr" ? "Fichier" : "Upload")}</span><span class="active">2. ${esc(locale === "fr" ? "Colonnes" : "Mapping")}</span><span>3. ${esc(locale === "fr" ? "Contrôle" : "Validate")}</span><span>4. ${esc(locale === "fr" ? "Résultat" : "Result")}</span></div><form id="importMapForm"><div class="import-sheet-row"><div class="form-field"><label for="importSheet">${esc(locale === "fr" ? "Feuille" : "Worksheet")}</label><select id="importSheet">${parsed.sheets.map((item) => `<option value="${esc(item.name)}" ${item.name === sheet.name ? "selected" : ""}>${esc(item.name)}</option>`).join("")}</select></div><div class="file-summary">${icon("file")}<span><strong>${sheet.rows.length - sheet.headerRow - 1} ${esc(locale === "fr" ? "lignes détectées" : "rows detected")}</strong><small>${esc(locale === "fr" ? `En-têtes à la ligne ${sheet.headerRow + 1}` : `Headers on row ${sheet.headerRow + 1}`)}</small></span></div></div>${sheet.hasFormulas ? `<div class="import-alert error">${esc(locale === "fr" ? "Cette feuille contient des formules. Remplacez-les par leurs valeurs avant l'importation." : "This worksheet contains formulas. Replace them with values before importing.")}</div>` : ""}<div class="mapping-grid">${mappingSelect("fullName", t("fullName"), sheet, true)}${mappingSelect("company", t("company"), sheet)}${mappingSelect("phone", t("phone"), sheet)}${mappingSelect("email", t("email"), sheet)}${mappingSelect("website", locale === "fr" ? "Site web" : "Website", sheet)}${mappingSelect("city", t("city"), sheet)}${mappingSelect("businessSector", t("businessSector"), sheet)}${mappingSelect("source", t("source"), sheet)}${mappingSelect("status", t("status"), sheet)}${mappingSelect("priority", t("priority"), sheet)}${mappingSelect("message", t("message"), sheet)}</div><div class="mini-preview"><h3>${esc(locale === "fr" ? "Aperçu source" : "Source preview")}</h3><div class="table-wrap"><table class="data-table"><thead><tr>${sheet.headers.slice(0, 6).map((header) => `<th>${esc(header)}</th>`).join("")}</tr></thead><tbody>${previewRows.map((row) => `<tr>${sheet.headers.slice(0, 6).map((_, index) => `<td>${esc(row[index] || "-")}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div><div class="modal-actions"><button class="button button-secondary" type="button" data-action="restart-import">${esc(locale === "fr" ? "Changer de fichier" : "Change file")}</button><button class="button" type="submit">${esc(locale === "fr" ? "Valider et rechercher les doublons" : "Validate & check duplicates")}</button></div></form></div></div>`;
+    return `<div class="transfer-wizard"><div class="modal-header"><div><p class="eyebrow">${esc(locale === "fr" ? "ÉTAPE 2 SUR 4" : "STEP 2 OF 4")}</p><h2 id="modalTitle">${esc(locale === "fr" ? "Associer les colonnes" : "Map spreadsheet fields")}</h2><p class="modal-subtitle">${esc(parsed.fileName)}</p></div><button class="close-button" type="button" data-action="close-modal" aria-label="${esc(t("close"))}">X</button></div><div class="modal-body"><div class="wizard-steps"><span class="done">1. ${esc(locale === "fr" ? "Fichier" : "Upload")}</span><span class="active">2. ${esc(locale === "fr" ? "Colonnes" : "Mapping")}</span><span>3. ${esc(locale === "fr" ? "Contrôle" : "Validate")}</span><span>4. ${esc(locale === "fr" ? "Résultat" : "Result")}</span></div><form id="importMapForm"><div class="import-sheet-row"><div class="form-field"><label for="importSheet">${esc(locale === "fr" ? "Feuille" : "Worksheet")}</label><select id="importSheet">${parsed.sheets.map((item) => `<option value="${esc(item.name)}" ${item.name === sheet.name ? "selected" : ""}>${esc(item.name)}</option>`).join("")}</select></div><div class="file-summary">${icon("file")}<span><strong>${sheet.rows.length - sheet.headerRow - 1} ${esc(locale === "fr" ? "lignes détectées" : "rows detected")}</strong><small>${esc(locale === "fr" ? `En-têtes à la ligne ${sheet.headerRow + 1}` : `Headers on row ${sheet.headerRow + 1}`)}</small></span></div></div>${sheet.hasFormulas ? `<div class="import-alert error">${esc(locale === "fr" ? "Cette feuille contient des formules. Remplacez-les par leurs valeurs avant l'importation." : "This worksheet contains formulas. Replace them with values before importing.")}</div>` : ""}<div class="mapping-grid">${mappingSelect("fullName", t("fullName"), sheet, true)}${mappingSelect("company", t("company"), sheet)}${mappingSelect("phone", t("phone"), sheet)}${mappingSelect("email", t("email"), sheet)}${mappingSelect("website", locale === "fr" ? "Site web" : "Website", sheet)}${mappingSelect("city", t("city"), sheet)}${mappingSelect("sectorId", locale === "fr" ? "Identifiant du secteur" : "Sector ID", sheet)}${mappingSelect("businessSector", t("businessSector"), sheet)}${mappingSelect("businessSubcategory", locale === "fr" ? "Sous-catégorie" : "Subcategory", sheet)}${mappingSelect("marketingNeeds", locale === "fr" ? "Besoins marketing" : "Marketing needs", sheet)}${mappingSelect("source", t("source"), sheet)}${mappingSelect("status", t("status"), sheet)}${mappingSelect("priority", t("priority"), sheet)}${mappingSelect("message", t("message"), sheet)}</div><div class="mini-preview"><h3>${esc(locale === "fr" ? "Aperçu source" : "Source preview")}</h3><div class="table-wrap"><table class="data-table"><thead><tr>${sheet.headers.slice(0, 6).map((header) => `<th>${esc(header)}</th>`).join("")}</tr></thead><tbody>${previewRows.map((row) => `<tr>${sheet.headers.slice(0, 6).map((_, index) => `<td>${esc(row[index] || "-")}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div><div class="modal-actions"><button class="button button-secondary" type="button" data-action="restart-import">${esc(locale === "fr" ? "Changer de fichier" : "Change file")}</button><button class="button" type="submit">${esc(locale === "fr" ? "Valider et rechercher les doublons" : "Validate & check duplicates")}</button></div></form></div></div>`;
   }
 
   function importPreviewTemplate() {
@@ -404,7 +556,7 @@
 
   function exportTemplate() {
     const columns = window.CrmDataTransfer?.EXPORT_COLUMNS || {};
-    return `<div class="transfer-wizard"><div class="modal-header"><div><p class="eyebrow">${esc(locale === "fr" ? "EXPORT CRM" : "CRM EXPORT")}</p><h2 id="modalTitle">${esc(locale === "fr" ? "Exporter les leads" : "Export leads")}</h2></div><button class="close-button" type="button" data-action="close-modal" aria-label="${esc(t("close"))}">X</button></div><div class="modal-body"><form id="exportForm"><div class="form-grid"><div class="form-field"><label>${esc(locale === "fr" ? "Périmètre" : "Scope")}</label><select name="scope"><option value="filtered">${esc(locale === "fr" ? `Vue filtrée (${state.leads.length})` : `Current filtered view (${state.leads.length})`)}</option><option value="all">${esc(locale === "fr" ? "Tous les leads" : "All leads")}</option></select></div><div class="form-field"><label>${esc(locale === "fr" ? "Format" : "Format")}</label><select name="format"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV (.csv)</option></select></div></div><fieldset class="export-columns"><legend>${esc(locale === "fr" ? "Colonnes" : "Columns")}</legend>${Object.entries(columns).map(([key, label]) => `<label><input type="checkbox" name="columns" value="${esc(key)}" ${["fullName","company","phone","email","businessSector","city","source","status","priority","createdAt"].includes(key) ? "checked" : ""}><span>${esc(label)}</span></label>`).join("")}</fieldset><div class="transfer-note"><strong>${esc(locale === "fr" ? "Export sécurisé" : "Safe export")}</strong><p>${esc(locale === "fr" ? "Les téléphones restent du texte et les valeurs pouvant déclencher une formule sont neutralisées." : "Phone numbers remain text and formula-like values are neutralized.")}</p></div><div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">${esc(t("cancel"))}</button><button class="button" type="submit">${icon("download")} ${esc(locale === "fr" ? "Télécharger" : "Download")}</button></div></form></div></div>`;
+    return `<div class="transfer-wizard"><div class="modal-header"><div><p class="eyebrow">${esc(locale === "fr" ? "EXPORT CRM" : "CRM EXPORT")}</p><h2 id="modalTitle">${esc(locale === "fr" ? "Exporter les leads" : "Export leads")}</h2></div><button class="close-button" type="button" data-action="close-modal" aria-label="${esc(t("close"))}">X</button></div><div class="modal-body"><form id="exportForm"><div class="form-grid"><div class="form-field"><label>${esc(locale === "fr" ? "Périmètre" : "Scope")}</label><select name="scope"><option value="filtered">${esc(locale === "fr" ? `Vue filtrée (${state.leads.length})` : `Current filtered view (${state.leads.length})`)}</option><option value="all">${esc(locale === "fr" ? "Tous les leads" : "All leads")}</option></select></div><div class="form-field"><label>${esc(locale === "fr" ? "Format" : "Format")}</label><select name="format"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV (.csv)</option></select></div></div><fieldset class="export-columns"><legend>${esc(locale === "fr" ? "Colonnes" : "Columns")}</legend>${Object.entries(columns).map(([key, label]) => `<label><input type="checkbox" name="columns" value="${esc(key)}" ${["fullName","company","phone","email","sectorId","businessSector","businessSubcategory","marketingNeeds","city","source","status","priority","createdAt"].includes(key) ? "checked" : ""}><span>${esc(label)}</span></label>`).join("")}</fieldset><div class="transfer-note"><strong>${esc(locale === "fr" ? "Export sécurisé" : "Safe export")}</strong><p>${esc(locale === "fr" ? "Les téléphones restent du texte et les valeurs pouvant déclencher une formule sont neutralisées." : "Phone numbers remain text and formula-like values are neutralized.")}</p></div><div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">${esc(t("cancel"))}</button><button class="button" type="submit">${icon("download")} ${esc(locale === "fr" ? "Télécharger" : "Download")}</button></div></form></div></div>`;
   }
 
   async function previewImport(duplicateAction = "skip") {
@@ -417,7 +569,7 @@
   function leadFormTemplate(lead = null) {
     const editing = Boolean(lead?.id);
     const value = (key) => esc(lead?.[key] || "");
-    return `<div class="modal-header"><div><p class="eyebrow">${esc(t("addLeadEyebrow"))}</p><h2 id="modalTitle">${esc(editing ? t("editLeadTitle") : t("addLeadTitle"))}</h2></div><button class="close-button" type="button" data-action="close-modal" aria-label="${esc(t("close"))}">X</button></div><div class="modal-body"><form id="leadForm" data-record-id="${editing ? esc(lead.id) : ""}" novalidate><div class="form-grid"><div class="form-field"><label for="leadName">${esc(t("fullName"))} *</label><input id="leadName" name="fullName" value="${value("fullName")}" maxlength="120" required><span class="field-error" data-error="fullName"></span></div><div class="form-field"><label for="leadPhone">${esc(t("phone"))} *</label><input id="leadPhone" name="phone" value="${value("phone")}" placeholder="${esc(t("phonePlaceholder"))}" maxlength="30" required><span class="field-error" data-error="phone"></span></div><div class="form-field"><label for="leadEmail">${esc(t("email"))} (${esc(t("optional"))})</label><input id="leadEmail" name="email" value="${value("email")}" type="email" maxlength="160"><span class="field-error" data-error="email"></span></div><div class="form-field"><label for="leadCompany">${esc(t("company"))}</label><input id="leadCompany" name="company" value="${value("company")}" placeholder="${esc(t("companyPlaceholder"))}" maxlength="160"></div><div class="form-field"><label for="leadCity">${esc(t("city"))}</label><input id="leadCity" name="city" value="${value("city")}" placeholder="${esc(t("cityPlaceholder"))}" maxlength="100"></div><div class="form-field"><label for="leadSector">${esc(t("businessSector"))} *</label><select id="leadSector" name="businessSector" required><option value="">${esc(t("chooseSector"))}</option>${SECTORS.map((option) => `<option value="${esc(option)}" ${lead?.businessSector === option ? "selected" : ""}>${esc(sectorLabel(option))}</option>`).join("")}</select><span class="field-error" data-error="businessSector"></span></div><div class="form-field"><label for="leadSource">${esc(t("source"))}</label><select id="leadSource" name="source"><option value="">${esc(t("chooseSource"))}</option>${SOURCES.map((option) => `<option value="${esc(option)}" ${(lead?.source || "manual") === option ? "selected" : ""}>${esc(sourceLabel(option))}</option>`).join("")}</select></div><div class="form-field"><label for="leadPriority">${esc(t("priority"))}</label><select id="leadPriority" name="priority">${PRIORITIES.map((option) => `<option value="${esc(option)}" ${(lead?.priority || "medium") === option ? "selected" : ""}>${esc(priorityLabel(option))}</option>`).join("")}</select></div><div class="form-field full"><label for="leadMessage">${esc(t("message"))}</label><textarea id="leadMessage" name="message" placeholder="${esc(t("messagePlaceholder"))}" maxlength="4000">${value("message")}</textarea></div></div><div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">${esc(t("cancel"))}</button><button class="button" type="submit">${esc(editing ? t("saveChanges") : t("saveLead"))}</button></div></form></div>`;
+    return `<div class="modal-header"><div><p class="eyebrow">${esc(t("addLeadEyebrow"))}</p><h2 id="modalTitle">${esc(editing ? t("editLeadTitle") : t("addLeadTitle"))}</h2></div><button class="close-button" type="button" data-action="close-modal" aria-label="${esc(t("close"))}">X</button></div><div class="modal-body"><form id="leadForm" data-record-id="${editing ? esc(lead.id) : ""}" novalidate><div class="form-grid"><div class="form-field"><label for="leadName">${esc(t("fullName"))} *</label><input id="leadName" name="fullName" value="${value("fullName")}" maxlength="120" required><span class="field-error" data-error="fullName"></span></div><div class="form-field"><label for="leadPhone">${esc(t("phone"))} *</label><input id="leadPhone" name="phone" value="${value("phone")}" placeholder="${esc(t("phonePlaceholder"))}" maxlength="30" required><span class="field-error" data-error="phone"></span></div><div class="form-field"><label for="leadEmail">${esc(t("email"))} (${esc(t("optional"))})</label><input id="leadEmail" name="email" value="${value("email")}" type="email" maxlength="160"><span class="field-error" data-error="email"></span></div><div class="form-field"><label for="leadCompany">${esc(t("company"))}</label><input id="leadCompany" name="company" value="${value("company")}" placeholder="${esc(t("companyPlaceholder"))}" maxlength="160"></div><div class="form-field"><label for="leadCity">${esc(t("city"))}</label><input id="leadCity" name="city" value="${value("city")}" placeholder="${esc(t("cityPlaceholder"))}" maxlength="100"></div><div class="form-field"><label for="leadSector">${esc(t("businessSector"))} *</label><select id="leadSector" name="businessSector" required><option value="">${esc(t("chooseSector"))}</option>${[...SECTORS, ...(lead?.businessSector && !CrmTaxonomy.sectorId(lead.businessSector) ? [lead.businessSector] : [])].map((option) => `<option value="${esc(option)}" ${(lead?.sectorId || CrmTaxonomy.sectorId(lead?.businessSector) || lead?.businessSector) === option ? "selected" : ""}>${esc(sectorLabel(option))}</option>`).join("")}</select><span class="field-error" data-error="businessSector"></span></div>${window.CrmClassification.fields(lead || {}, locale)}<div class="form-field"><label for="leadSource">${esc(t("source"))}</label><select id="leadSource" name="source"><option value="">${esc(t("chooseSource"))}</option>${[...new Set([...SOURCES,...savedSources,...(lead?.source?[lead.source]:[])])].map((option) => `<option value="${esc(option)}" ${(lead?.source || "manual") === option ? "selected" : ""}>${esc(sourceLabel(option))}</option>`).join("")}</select></div><div class="form-field"><label for="leadPriority">${esc(t("priority"))}</label><select id="leadPriority" name="priority">${PRIORITIES.map((option) => `<option value="${esc(option)}" ${(lead?.priority || "medium") === option ? "selected" : ""}>${esc(priorityLabel(option))}</option>`).join("")}</select></div><div class="form-field full"><label for="leadMessage">${esc(t("message"))}</label><textarea id="leadMessage" name="message" placeholder="${esc(t("messagePlaceholder"))}" maxlength="4000">${value("message")}</textarea></div></div><div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">${esc(t("cancel"))}</button><button class="button" type="submit">${esc(editing ? t("saveChanges") : t("saveLead"))}</button></div></form></div>`;
   }
 
   function appointmentFormTemplate(selectedLeadId = "", appointment = null) {
@@ -425,7 +577,7 @@
     const defaultDate = appointment?.startsAt ? new Date(appointment.startsAt) : new Date(Date.now() + 24 * 60 * 60 * 1000);
     if (!appointment?.startsAt) defaultDate.setHours(10, 0, 0, 0);
     const activeLeadId = appointment?.leadId || selectedLeadId;
-    return `<div class="modal-header"><div><p class="eyebrow">${esc(t("appointmentEyebrow"))}</p><h2 id="modalTitle">${esc(editing ? t("editAppointmentTitle") : t("addAppointmentTitle"))}</h2></div><button class="close-button" type="button" data-action="close-modal" aria-label="${esc(t("close"))}">X</button></div><div class="modal-body"><form id="appointmentForm" data-record-id="${editing ? esc(appointment.id) : ""}" novalidate><div class="form-grid"><div class="form-field full"><label for="appointmentLead">${esc(t("lead"))} *</label><select id="appointmentLead" name="leadId" required><option value="">${esc(t("chooseLead"))}</option>${state.leads.map((lead) => `<option value="${esc(lead.id)}" ${activeLeadId === lead.id ? "selected" : ""}>${esc(lead.fullName)} - ${esc(lead.company || sectorLabel(lead.businessSector))}</option>`).join("")}</select><span class="field-error" data-error="leadId"></span></div><div class="form-field"><label for="appointmentTitle">${esc(t("appointmentTitle"))} *</label><input id="appointmentTitle" name="title" value="${esc(appointment?.title || "")}" placeholder="${esc(t("titlePlaceholder"))}" maxlength="160" required><span class="field-error" data-error="title"></span></div><div class="form-field"><label for="appointmentStartsAt">${esc(t("startsAt"))} *</label><input id="appointmentStartsAt" name="startsAt" type="datetime-local" value="${localDateTimeValue(defaultDate)}" required><span class="field-error" data-error="startsAt"></span></div>${editing ? `<div class="form-field full"><label for="appointmentStatus">${esc(t("status"))}</label><select id="appointmentStatus" name="status">${["scheduled","completed","no_show","cancelled"].map((option) => `<option value="${option}" ${appointment.status === option ? "selected" : ""}>${esc(appointmentStatusLabel(option))}</option>`).join("")}</select></div>` : ""}<div class="form-field full"><label for="appointmentNotes">${esc(t("notes"))}</label><textarea id="appointmentNotes" name="notes" placeholder="${esc(t("appointmentNotesPlaceholder"))}" maxlength="1000">${esc(appointment?.notes || "")}</textarea></div></div><div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">${esc(t("cancel"))}</button><button class="button" type="submit">${esc(editing ? t("saveChanges") : t("saveAppointment"))}</button></div></form></div>`;
+    return `<div class="modal-header"><div><p class="eyebrow">${esc(t("appointmentEyebrow"))}</p><h2 id="modalTitle">${esc(editing ? t("editAppointmentTitle") : t("addAppointmentTitle"))}</h2></div><button class="close-button" type="button" data-action="close-modal" aria-label="${esc(t("close"))}">X</button></div><div class="modal-body"><form id="appointmentForm" data-record-id="${editing ? esc(appointment.id) : ""}" novalidate><div class="form-grid"><div class="form-field full"><label for="appointmentLead">${esc(t("lead"))} *</label><select id="appointmentLead" name="leadId" required><option value="">${esc(t("chooseLead"))}</option>${state.leads.map((lead) => `<option value="${esc(lead.id)}" ${activeLeadId === lead.id ? "selected" : ""}>${esc(lead.fullName)} - ${esc(lead.company || sectorLabel(lead.sectorId || lead.businessSector))}</option>`).join("")}</select><span class="field-error" data-error="leadId"></span></div><div class="form-field"><label for="appointmentTitle">${esc(t("appointmentTitle"))} *</label><input id="appointmentTitle" name="title" value="${esc(appointment?.title || "")}" placeholder="${esc(t("titlePlaceholder"))}" maxlength="160" required><span class="field-error" data-error="title"></span></div><div class="form-field"><label for="appointmentStartsAt">${esc(t("startsAt"))} *</label><input id="appointmentStartsAt" name="startsAt" type="datetime-local" value="${localDateTimeValue(defaultDate)}" required><span class="field-error" data-error="startsAt"></span></div>${editing ? `<div class="form-field full"><label for="appointmentStatus">${esc(t("status"))}</label><select id="appointmentStatus" name="status">${["scheduled","completed","no_show","cancelled"].map((option) => `<option value="${option}" ${appointment.status === option ? "selected" : ""}>${esc(appointmentStatusLabel(option))}</option>`).join("")}</select></div>` : ""}<div class="form-field full"><label for="appointmentNotes">${esc(t("notes"))}</label><textarea id="appointmentNotes" name="notes" placeholder="${esc(t("appointmentNotesPlaceholder"))}" maxlength="1000">${esc(appointment?.notes || "")}</textarea></div></div><div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">${esc(t("cancel"))}</button><button class="button" type="submit">${esc(editing ? t("saveChanges") : t("saveAppointment"))}</button></div></form></div>`;
   }
 
   function confirmDeleteTemplate(kind, id, secondaryId = "") {
@@ -467,7 +619,8 @@
     const viewLink = event.target.closest("[data-view-link]"); if (viewLink) { navigate(viewLink.dataset.viewLink); return; }
     const statusTab = event.target.closest("[data-status-tab]"); if (statusTab) { filters.status = statusTab.dataset.statusTab; refreshLeads().then(render).catch((error) => showToast(error.message || t("loadError"))); return; }
     const languageButton = event.target.closest("[data-lang]"); if (languageButton) { locale = languageButton.dataset.lang === "fr" ? "fr" : "en"; render(); if (document.body.classList.contains("drawer-open")) { const id = drawer.querySelector("[data-lead-status]")?.dataset.leadStatus; const details = state.leadDetails.get(id); if (details) renderLeadDrawer(details.lead, details.notes || [], details.appointments || []); } return; }
-    const leadTarget = event.target.closest("[data-lead-id]"); if (leadTarget && !event.target.closest("[data-action]")) { openLead(leadTarget.dataset.leadId); return; }
+    if (!event.target.closest(".row-actions")) closeRowMenus();
+    const leadTarget = event.target.closest("[data-lead-id]"); if (leadTarget && !event.target.closest("[data-action], [data-select-lead], [data-select-all], .row-check")) { openLead(leadTarget.dataset.leadId); return; }
     const action = event.target.closest("[data-action]"); if (!action) return;
     const name = action.dataset.action;
     if (name === "apply-location" || name === "clear-location") {
@@ -477,6 +630,30 @@
     }
     if (name === "close-drawer") closeDrawer();
     else if (name === "close-modal") closeModal();
+    else if (name === "row-menu") {
+      const menu = action.nextElementSibling;
+      const open = action.getAttribute("aria-expanded") === "true";
+      closeRowMenus();
+      if (!open && menu) {
+        action.setAttribute("aria-expanded", "true");
+        menu.hidden = false;
+        positionRowMenu(menu, action);
+        menu.classList.add("on");
+      }
+    }
+    else if (name === "view-lead") { closeRowMenus(); openLead(action.dataset.leadId); }
+    else if (name === "toggle-more-filters") { moreFiltersOpen = !moreFiltersOpen; render(); }
+    else if (name === "go-page") { leadPage = Math.min(Math.max(1, Number(action.dataset.page) || 1), Math.max(1, Math.ceil(state.leads.length / leadPageSize))); render(); }
+    else if (name === "clear-selection") { selectedLeads.clear(); syncSelectionUi(); }
+    else if (name === "export-selection") {
+      closeRowMenus();
+      const rows = state.leads.filter((lead) => selectedLeads.has(lead.id));
+      if (!rows.length) return;
+      window.CrmDataTransfer.ensureSpreadsheetLibrary().then(() => {
+        window.CrmDataTransfer.exportLeads(rows, "xlsx", ["fullName","company","phone","email","sectorId","businessSector","businessSubcategory","marketingNeeds","city","source","status","priority","createdAt"]);
+        showToast(locale === "fr" ? `${rows.length} leads exportés.` : `${rows.length} leads exported.`);
+      }).catch((error) => showToast(error.message || t("databaseError")));
+    }
     else if (name === "import-leads") { transferState = { parsed: null, mappedRows: [], preview: null, duplicateAction: "skip" }; openModal(importUploadTemplate()); }
     else if (name === "export-leads") openModal(exportTemplate());
     else if (name === "restart-import") openModal(importUploadTemplate());
@@ -489,7 +666,7 @@
         .then(async (data) => { await Promise.all([refreshLeads(), refreshDashboard()]); render(); openModal(importResultTemplate(data.result)); })
         .catch((error) => { action.disabled = false; action.textContent = locale === "fr" ? "Importer maintenant" : "Import now"; showToast(error.message || t("databaseError")); });
     }
-    else if (name === "finish-import") { closeModal(); filters = { query: "", status: "all", sector: "all", source: transferState.mappedRows[0]?.source || "all" }; refreshLeads().then(render).catch((error) => showToast(error.message || t("loadError"))); }
+    else if (name === "finish-import") { closeModal(); filters = { query: "", status: "all", sector: "all", source: transferState.mappedRows[0]?.source || "all", subcategory: "all", need: "all", city: "", country: "" }; refreshLeads().then(render).catch((error) => showToast(error.message || t("loadError"))); }
     else if (name === "add-lead") openModal(leadFormTemplate());
     else if (name === "add-appointment") openModal(appointmentFormTemplate(action.dataset.leadId || ""));
     else if (name === "edit-lead") { const lead = getLead(action.dataset.leadId); if (lead) openModal(leadFormTemplate(lead)); }
@@ -500,7 +677,7 @@
     else if (name === "confirm-delete-lead") { action.disabled = true; action.textContent = t("deleting"); api(`leads/${encodeURIComponent(action.dataset.recordId)}`, { method: "DELETE" }).then(() => Promise.all([refreshLeads(), refreshAppointments(), refreshDashboard()])).then(() => { state.leadDetails.delete(action.dataset.recordId); closeModal(); closeDrawer(); render(); showToast(t("leadDeleted")); }).catch((error) => { action.disabled = false; action.textContent = t("confirmDelete"); showToast(error.message || t("databaseError")); }); }
     else if (name === "confirm-delete-appointment") { action.disabled = true; action.textContent = t("deleting"); api(`appointments/${encodeURIComponent(action.dataset.recordId)}`, { method: "DELETE" }).then(() => Promise.all([refreshAppointments(), refreshDashboard()])).then(() => { closeModal(); closeDrawer(); render(); showToast(t("appointmentDeleted")); }).catch((error) => { action.disabled = false; action.textContent = t("confirmDelete"); showToast(error.message || t("databaseError")); }); }
     else if (name === "confirm-delete-note") { const leadId = action.dataset.parentId; action.disabled = true; action.textContent = t("deleting"); api(`leads/${encodeURIComponent(leadId)}/notes/${encodeURIComponent(action.dataset.recordId)}`, { method: "DELETE" }).then(() => api(`leads/${encodeURIComponent(leadId)}`)).then((details) => { state.leadDetails.set(leadId, details); closeModal(); renderLeadDrawer(details.lead, details.notes || [], details.appointments || []); showToast(t("noteDeleted")); }).catch((error) => { action.disabled = false; action.textContent = t("confirmDelete"); showToast(error.message || t("databaseError")); }); }
-    else if (name === "clear-filters") { filters = { query: "", status: "all", sector: "all", source: "all" }; globalSearch.value = ""; refreshLeads().then(render).catch((error) => showToast(error.message || t("loadError"))); }
+    else if (name === "clear-filters") { filters = { query: "", status: "all", sector: "all", source: "all", subcategory: "all", need: "all", city: "", country: "" }; moreFiltersOpen = false; selectedLeads.clear(); globalSearch.value = ""; refreshLeads().then(render).catch((error) => showToast(error.message || t("loadError"))); }
     else if (name === "calendar-prev") { currentCalendarDate = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() - 1, 1); render(); }
     else if (name === "calendar-next") { currentCalendarDate = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() + 1, 1); render(); }
     else if (name === "calendar-today") { currentCalendarDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); render(); }
@@ -530,8 +707,25 @@
       try { await previewImport(event.target.value); } catch (error) { showToast(error.message || t("databaseError")); event.target.disabled = false; }
       return;
     }
+    if (event.target.id === "appointmentSector") { appointmentSector = event.target.value; render(); return; }
+    if (event.target.id === "leadPageSize") { leadPageSize = Number(event.target.value) || 10; leadPage = 1; render(); return; }
+    if (event.target.matches("[data-select-all]")) {
+      const pageIds = pageLeadIds();
+      if (event.target.checked) pageIds.forEach((id) => selectedLeads.add(id));
+      else pageIds.forEach((id) => selectedLeads.delete(id));
+      syncSelectionUi();
+      return;
+    }
+    if (event.target.matches("[data-select-lead]")) {
+      const id = event.target.dataset.selectLead;
+      if (event.target.checked) selectedLeads.add(id);
+      else selectedLeads.delete(id);
+      syncSelectionUi();
+      return;
+    }
     if (event.target.id === "statusFilter") { filters.status = event.target.value; refreshLeads().then(render).catch((error) => showToast(error.message || t("loadError"))); return; }
-    if (event.target.id === "sectorFilter") { filters.sector = event.target.value; refreshLeads().then(render).catch((error) => showToast(error.message || t("loadError"))); return; }
+    if (event.target.id === "sectorFilter") { filters.sector = event.target.value; filters.subcategory = "all"; refreshLeads().then(render).catch((error) => showToast(error.message || t("loadError"))); return; }
+    if (["subcategoryFilter", "needFilter"].includes(event.target.id)) { filters[event.target.id === "needFilter" ? "need" : "subcategory"] = event.target.value; refreshLeads().then(render).catch(error => showToast(error.message)); return; }
     if (event.target.id === "sourceFilter") { filters.source = event.target.value; refreshLeads().then(render).catch((error) => showToast(error.message || t("loadError"))); return; }
     if (event.target.matches("[data-lead-status]")) { const select = event.target; const id = select.dataset.leadStatus; if (STATUS_ORDER.includes(select.value)) { select.disabled = true; patchLead(id, { status: select.value }).then((lead) => { showToast(t("statusUpdated")); const details = state.leadDetails.get(id); if (details) renderLeadDrawer(lead, details.notes || [], details.appointments || []); }).catch((error) => { showToast(error.message || t("databaseError")); openLead(id); }); } }
     if (event.target.matches("[data-lead-priority]")) { const select = event.target; const id = select.dataset.leadPriority; if (PRIORITIES.includes(select.value)) { select.disabled = true; patchLead(id, { priority: select.value }).then((lead) => { showToast(t("priorityUpdated")); const details = state.leadDetails.get(id); if (details) renderLeadDrawer(lead, details.notes || [], details.appointments || []); }).catch((error) => { showToast(error.message || t("databaseError")); openLead(id); }); } }
@@ -551,7 +745,7 @@
       event.preventDefault();
       const form = event.target; const formData = new FormData(form);
       const mapping = {};
-      for (const field of ["fullName","company","phone","email","website","city","businessSector","source","status","priority","message"]) mapping[field] = Number(formData.get(`map_${field}`));
+      for (const field of ["fullName","company","phone","email","website","city","sectorId","businessSector","businessSubcategory","marketingNeeds","source","status","priority","message"]) mapping[field] = Number(formData.get(`map_${field}`));
       if (mapping.fullName < 0) { showToast(locale === "fr" ? "Associez la colonne du nom." : "Map the full-name column."); return; }
       setFormPending(form, true);
       try {
@@ -585,7 +779,7 @@
       setFormPending(form, true);
       try {
         const recordId = form.dataset.recordId;
-        const body = { fullName: formData.get("fullName").trim(), phone: normalizePhone(formData.get("phone")), email: formData.get("email").trim(), company: formData.get("company").trim(), city: formData.get("city").trim(), businessSector: formData.get("businessSector"), source: formData.get("source") || "manual", priority: formData.get("priority") || "medium", message: formData.get("message").trim() };
+        const body = { fullName: formData.get("fullName").trim(), phone: normalizePhone(formData.get("phone")), email: formData.get("email").trim(), company: formData.get("company").trim(), city: formData.get("city").trim(), ...window.CrmClassification.read(formData), source: formData.get("source") || "manual", priority: formData.get("priority") || "medium", message: formData.get("message").trim() };
         if (!recordId) body.status = "new";
         body.country = formData.get("country") || "";
         const response = await api(recordId ? `leads/${encodeURIComponent(recordId)}` : "leads", { method: recordId ? "PATCH" : "POST", body });
@@ -597,7 +791,7 @@
         showToast(t(recordId ? "leadUpdated" : "leadAdded"));
       } catch (error) {
         setFormPending(form, false);
-        showToast(error.message || t("databaseError"));
+        showToast(window.CrmClassification.errorMessage(error.message,locale) || t("databaseError"));
       }
       return;
     }
@@ -653,6 +847,8 @@
   });
   document.getElementById("logoutButton").addEventListener("click", async () => { try { await fetch("/api/crm/logout", { method: "POST", credentials: "same-origin", headers: { Accept: "application/json" } }); } catch { showToast(t("logoutFailed")); } finally { location.assign("/crm/login/"); } });
   window.addEventListener("hashchange", () => { const hash = location.hash.slice(1).split("/")[0]; const next = hash === "calendar" ? "appointments" : hash; if (VALID_VIEWS.has(next) && next !== currentView) { currentView = next; render(); if (next === "settings") refreshHealth(); } else if (next === "intelligence") { window.CrmIntelligence?.mount({ locale }); } });
+  window.addEventListener("scroll", closeRowMenus, true);
+  window.addEventListener("resize", closeRowMenus);
   function trapDialogFocus(event, container) {
     if (event.key !== "Tab" || !container) return;
     const focusable = [...container.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter((element) => element.offsetParent !== null);
@@ -666,7 +862,7 @@
   document.addEventListener("keydown", (event) => {
     const activeDialog = document.body.classList.contains("modal-open") ? modal : document.body.classList.contains("drawer-open") ? drawer : null;
     trapDialogFocus(event, activeDialog);
-    if (event.key === "Escape") { if (document.body.classList.contains("modal-open")) closeModal(); else if (document.body.classList.contains("drawer-open")) closeDrawer(); }
+    if (event.key === "Escape") { if (document.querySelector(".row-menu.on")) { closeRowMenus(); event.stopPropagation(); return; } if (document.body.classList.contains("modal-open")) closeModal(); else if (document.body.classList.contains("drawer-open")) closeDrawer(); }
   });
 
   render();

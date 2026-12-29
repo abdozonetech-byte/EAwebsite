@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {parseHTML} from 'linkedom';
 import {build} from 'esbuild';
 import {profile,courses} from '../content/professional.mjs';
+import {profileFaqs} from '../assets/data/english-core.js';
 const built=await build({entryPoints:['ai-src/retrieval.ts'],bundle:true,format:'esm',platform:'node',write:false});
 const {intentOf,retrieve,buildMessages}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
 const read=f=>fs.readFileSync(f,'utf8');
@@ -40,11 +41,39 @@ test('bilingual courses include all learning fields and honest structured data',
  }
 });
 test('professional profile and homepage keep consulting and add training',()=>{
- for(const [lang,file]of [['fr','index.html'],['en','en/index.html']]){
-  const page=doc(file);assert(page.querySelector('h1').textContent.includes(profile[lang].role));
-  assert(page.querySelector('#expertises'));assert(page.querySelector('#projets'));assert(page.querySelector('#contact'));
-  assert.equal(page.querySelectorAll('header [data-professional-nav]').length,1);assert.equal(page.querySelectorAll('#training-preview-title').length,1);
-  assert(!page.querySelector('script[src*="assets/ai/"]'),'LLM must not load on the homepage');
+  for(const [lang,file]of [['fr','index.html'],['en','en/index.html']]){
+   const page=doc(file);assert(page.querySelector('h1').textContent.includes(profile[lang].headline));
+   assert(page.querySelector('#expertises'));assert(page.querySelector('#projets'));assert(page.querySelector('#contact'));
+   assert.equal(page.querySelectorAll('header [data-professional-nav]').length,1);assert.equal(page.querySelectorAll('#training-preview-title').length,1);
+   assert(!page.querySelector('script[src*="assets/ai/"]'),'LLM must not load on the homepage');
+  }
+ });
+test('bilingual entity summary matches the visible profile, Person schema and approved knowledge',()=>{
+ for(const [lang,homeFile,aboutFile]of [
+  ['fr','index.html','about-elboubakry-abdessamad.html'],
+  ['en','en/index.html','en/about/index.html']
+ ]){
+  const home=doc(homeFile),about=doc(aboutFile);
+  const graph=JSON.parse(home.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+  const person=graph.find(x=>x['@type']==='Person'&&x['@id']==='https://elboubakry.com/#person');
+  const record=knowledge.records.find(x=>x.id==='profile-'+lang);
+  const aboutDescription=about.querySelector('meta[name="description"]')?.getAttribute('content');
+  const aboutSummary=lang==='fr'
+   ? about.querySelector('.ea-article-excerpt')?.textContent
+   : about.querySelector('.ea-core-hero p')?.textContent;
+  assert(person);assert(record);
+  assert.equal(aboutDescription,profile[lang].profileDescription);
+  assert.equal(aboutSummary,profile[lang].intro);
+  assert.equal(person.jobTitle,profile[lang].role);
+  assert.equal(person.description,profile[lang].intro);
+  assert.equal(person.sameAs[0],profile.linkedin);
+  assert(home.body.textContent.includes(profile[lang].intro));
+  assert(about.body.textContent.includes(profile[lang].intro));
+  assert(record.text.includes(profile[lang].intro));
+  assert.match(profile[lang].intro,/Casablanca/);
+  assert.match(profile[lang].intro,/indépendant|independent/i);
+  if(lang==='fr')assert(about.body.textContent.includes('Oui. Je suis consultant marketing digital indépendant basé à Casablanca.'));
+  else assert(about.body.textContent.includes(profileFaqs.find(([question])=>question.startsWith('Are you an independent digital marketing consultant'))[1]));
  }
 });
 test('original portraits and operational functions are unchanged',()=>{
@@ -99,14 +128,14 @@ test('new page images, controls and language alternatives meet static accessibil
   for(const button of page.querySelectorAll('button'))assert(button.textContent.trim()||button.getAttribute('aria-label'));
  }
 });
-test('AI breadcrumbs match visible navigation and English contact links resolve to home',()=>{
+test('AI breadcrumbs match visible navigation and English contact links use the translated diagnostic route',()=>{
  for(const file of ['ai/index.html','en/ai/index.html']){
   const page=doc(file),schema=JSON.parse(page.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
   const crumbs=schema.find(x=>x['@type']==='BreadcrumbList').itemListElement;
   assert.equal(crumbs.length,2);assert.equal(crumbs[1].name,'ELBOUBAKRY AI');
  }
  for(const file of ['en/ai/index.html','en/training/index.html',...courses.map(c=>'en/training/'+c.id+'/index.html')]){
-  const page=doc(file);assert(!page.querySelector('footer [href="#contact"]'));assert(page.querySelector('footer [href="/en/#contact"]'));
+  const page=doc(file);assert(!page.querySelector('footer [href="#contact"]'));assert(page.querySelector('footer [href="/en/diagnostic/"]'));
   assert(!page.querySelector('.ea-nav a[href="/"]'));assert(page.querySelector('.ea-nav a[href="/en/"]'));
  }
 });

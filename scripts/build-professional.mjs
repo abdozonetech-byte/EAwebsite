@@ -27,7 +27,7 @@ const guideTitle=(slug,lang)=>{
  return html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]?.replace(/<[^>]+>/g,'').trim()||slug.replaceAll('-',' ');
 };
 const list=items=>'<ul>'+items.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
-const person=lang=>({'@type':'Person','@id':origin+'/#person',name:profile.name,alternateName:'Abdessamad Elboubakry',url:origin+about(lang),image:origin+profile.portrait,jobTitle:profile[lang].role,description:profile[lang].intro,knowsAbout:profile[lang].skills,knowsLanguage:profile.languages,homeLocation:{'@type':'Place',name:lang==='fr'?'Casablanca, Maroc':'Casablanca, Morocco'},sameAs:[profile.linkedin]});
+const person=lang=>({'@type':'Person','@id':origin+'/#person',name:profile.name,alternateName:'Abdessamad Elboubakry',url:origin+about(lang),image:origin+profile.portrait,jobTitle:profile[lang].role,description:profile[lang].intro,knowsAbout:profile[lang].skills,knowsLanguage:profile.languages,homeLocation:{'@type':'Place',name:lang==='fr'?'Casablanca, Maroc':'Casablanca, Morocco'},sameAs:[profile.linkedin, profile.github].filter(Boolean)});
 const mail=(lang,title='')=>`mailto:${profile.email}?subject=${encodeURIComponent((lang==='fr'?'Demande de formation':'Training enquiry')+(title?' — '+title:''))}&body=${encodeURIComponent(lang==='fr'?'Bonjour Abdessamad,\nJe souhaite discuter d’une formation.\nObjectif :\nNiveau actuel :\nNombre de participants :\n':'Hello Abdessamad,\nI would like to discuss training.\nObjective:\nCurrent level:\nNumber of participants:\n')}`;
 const contact=(lang,title='')=>`<div class="tr-actions"><a class="ea-button ea-button-primary" href="${esc(mail(lang,title))}">${lang==='fr'?'Demander cette formation':'Enquire about training'} <span aria-hidden="true">↗</span></a><a class="ea-text-link" href="https://wa.me/${profile.whatsapp}?text=${encodeURIComponent((lang==='fr'?'Bonjour, je souhaite discuter de la formation ':'Hello, I would like to discuss training: ')+title)}" rel="noopener noreferrer">WhatsApp ↗</a></div>`;
 const terms=lang=>lang==='fr'?'Le programme est adapté à votre objectif après un échange. Durée, tarif, modalités et dates sont à confirmer directement ; aucune inscription n’est effectuée sur ce site.':'The programme is adapted to your objective after a discussion. Duration, price, delivery arrangements and dates must be confirmed directly; this site does not complete enrolment.';
@@ -96,6 +96,11 @@ for(const file of baselineFiles){
  let html=read(file),lang=/<html[^>]*lang="en"/.test(html)?'en':'fr';
  if(file.startsWith('crm/'))continue;
  html=navigation(html,lang);
+ // Older French article shells and booking pages link to the pre-redesign homepage.
+ if(lang==='fr')html=html.replaceAll('href="/#homeonepage"','href="/#accueil"')
+   .replaceAll('href="/#homeservices"','href="/#expertises"')
+   .replaceAll('href="/#references"','href="/#confiance"');
+ html=html.replace(/analytics\.js\?v=[\w-]+/g,'analytics.js?v=20261228-events');
  html=html.replace(/elboubakry-insights-hub\.js\?v=[^"']+/g,'elboubakry-insights-hub.js?v=20261111-1');
  html=schemas(html,lang);
  if(lang==='en')html=html.replace(/(<p class="ea-guide-byline">[\s\S]*?<\/a>)[\s\S]*?<br>/,`$1 · ${esc(profile.en.role)}, Casablanca<br>`);
@@ -103,20 +108,23 @@ for(const file of baselineFiles){
  if(!html.includes('professional.css')&&(/ea-nav-icon-link/.test(html)))html=html.replace('</head>','<link rel="stylesheet" href="/assets/css/professional.css?v=20261112-ui1"></head>');
  html=html.replace(/(<(?:div|section)[^>]*class="[^"]*(?:ea-shell-footer-brand|ea-footer-brand)[^"]*"[^>]*>[\s\S]*?<p>)[\s\S]*?<\/p>/,`$1${esc(profile[lang].footer)}</p>`);
 
- if(['index.html','en/index.html'].includes(file)){
-  const p=profile[lang];html=metadata(html,p.headline+' | Elboubakry',p.intro);
+  if(['index.html','en/index.html'].includes(file)){
+   const p=profile[lang];html=metadata(html,p.headline+' | Elboubakry',p.metaDescription);
   html=html.replace(/(<h1 id="hero-title">)[\s\S]*?<\/h1>/,`$1${esc(p.headline).replace(lang==='fr'?'au Maroc':'in Morocco',`<span>${lang==='fr'?'au Maroc':'in Morocco'}</span>`)}</h1>`)
    .replace(/(<p class="ea-hero-lead">)[\s\S]*?<\/p>/,`$1${lang==='fr'?'Marketing digital · Développement IA · Web &amp; CRM · Automatisation':'Digital marketing · AI development · Web &amp; CRM · Automation'}</p>`)
    .replace(/(<p class="ea-hero-summary">)[\s\S]*?<\/p>/,`$1${esc(p.intro)}</p>`);
   html=replaceBlock(html,'hero-training',`<a class="ea-text-link tr-hero-link" href="${base(lang)}">${lang==='fr'?'Découvrir les formations':'Explore training'} →</a>`,'<div class="ea-hero-meta"');
   const preview=`<section class="ea-section tr-preview" aria-labelledby="training-preview-title"><div class="ea-container"><p class="ea-kicker">${lang==='fr'?'Formation & pratique':'Training & practice'}</p><div class="tr-heading"><h2 id="training-preview-title">${lang==='fr'?'Apprendre. Construire. Mettre en pratique.':'Learn. Build. Put it into practice.'}</h2><p>${lang==='fr'?'Trois parcours pour développer vos compétences, en complément de mes missions de conseil et de développement.':'Three learning tracks alongside my consulting and development services.'}</p></div>${cards(lang)}<a class="ea-text-link" href="${base(lang)}">${lang==='fr'?'Toutes les formations':'All training programmes'} →</a></div></section>`;
   html=replaceBlock(html,'training-preview',preview,'<section class="ea-section" id="methode"');
- }
- if(['about-elboubakry-abdessamad.html','en/about/index.html'].includes(file)){
-  html=metadata(html,profile.name+' | '+profile[lang].role,(lang==='fr'?'Découvrez le parcours d’Elboubakry Abdessamad : formation informatique, marketing digital, gestion de projet, développement web et automatisation.':'Explore Elboubakry Abdessamad’s background in IT teaching, digital marketing, project management, web development and automation.'));
-  html=html.replace(/(<h1\b[^>]*>)[\s\S]*?<\/h1>/,`$1${profile.name}, ${esc(profile[lang].headline)}</h1>`);
-  html=replaceBlock(html,'profile',`<section class="tr-profile ea-container"><h2>${lang==='fr'?'Conseiller, développer et transmettre':'Consulting, development and teaching'}</h2><p>${esc(profile[lang].intro)}</p><p>${esc(profile[lang].teaching)}</p>${list(profile[lang].skills)}<a class="ea-text-link" href="${base(lang)}">${lang==='fr'?'Explorer mes formations':'Explore my training programmes'} →</a></section>`);
- }
+  }
+  if(['about-elboubakry-abdessamad.html','en/about/index.html'].includes(file)){
+   const p=profile[lang];
+   html=metadata(html,profile.name+' | '+p.role,p.profileDescription);
+   html=html.replace(/(<h1\b[^>]*>)[\s\S]*?<\/h1>/,`$1${profile.name}, ${esc(profile[lang].headline)}</h1>`);
+   if(lang==='fr')html=html.replace(/(<p class="ea-article-excerpt">)[\s\S]*?<\/p>/,`$1${esc(p.intro)}</p>`);
+   else html=html.replace(/(<section class="ea-core-hero">[\s\S]*?<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p>)[\s\S]*?(<\/p>)/,`$1${esc(p.intro)}$2`);
+   html=replaceBlock(html,'profile',`<section class="tr-profile ea-container"><h2>${lang==='fr'?'Conseiller, développer et transmettre':'Consulting, development and teaching'}</h2><p>${esc(profile[lang].intro)}</p><p>${esc(profile[lang].teaching)}</p>${list(profile[lang].skills)}<a class="ea-text-link" href="${base(lang)}">${lang==='fr'?'Explorer mes formations':'Explore my training programmes'} →</a></section>`);
+  }
  if(file.startsWith('insights/')&&file!=='insights/index.html'){
   if(!html.includes('class="ea-article-author"'))html=html.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>)/,'$1<p class="ea-article-author"></p>');
   html=html.replace(/(<p class="ea-article-author">)[\s\S]*?<\/p>/,`$1Par <a href="${about('fr')}">${profile.name}</a> — ${esc(profile.fr.role)}</p>`);

@@ -37,7 +37,7 @@ export function providerUsage(response) {
   };
 }
 export async function presenceCacheKey(lead, analysis, feedback, locale) {
-  const input = JSON.stringify({ version: 1, locale, business: [lead.id, lead.full_name, lead.company_name, lead.business_sector, lead.city, lead.country, lead.landing_page_url], analysis: analysis || null, feedback: feedback.map(item => [item.rating, item.body]) });
+  const input = JSON.stringify({ version: 1, locale, business: [lead.id, lead.full_name, lead.company_name, lead.business_sector, lead.sector_id, lead.business_subcategory, lead.marketing_needs, lead.city, lead.country, lead.landing_page_url], analysis: analysis || null, feedback: feedback.map(item => [item.rating, item.body]) });
   return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input)))].map(byte => byte.toString(16).padStart(2,"0")).join("");
 }
 export function reusablePresence(row, key, hours, now = Date.now()) {

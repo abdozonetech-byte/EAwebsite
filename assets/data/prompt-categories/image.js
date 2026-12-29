@@ -2,12 +2,12 @@ import {drafts} from './shared.js';
 export default drafts('image',[
   [
     "hero-image-site-premium",
-    "Briefer une image hero premium",
+    "Composer une image hero pour mobile et ordinateur",
     "Hero visuel",
-    "Préparer une composition qui accueille le texte sans nuire au sujet.",
+    "Prévoir deux cadrages d’une bannière web qui laissent le titre lisible.",
     "ACTIVITE|MESSAGE|REFERENCE AUTORISEE|RATIO",
-    "Décris sujet principal, espace négatif, contraste, arrière-plan et recadrages mobile/bureau. Prévois une version sans texte intégré afin de garder le titre accessible en HTML. Donne une variante sobre et une variante narrative, avec critères de sélection.",
-    "## Hero d’un atelier créatif\nComposition proposée : établi clair dans le tiers droit, outils réellement utilisés, fond ivoire et espace libre à gauche.\nRatio bureau 16:9 ; recadrage mobile 4:5 centré sur les mains et l’objet. Lumière diffuse, détail naturel, sans logo inventé.\nDéfinition souhaitée : suffisante pour le support final, à vérifier dans l’outil. Le titre reste en HTML ; l’image ne contient pas d’informations indispensables seule.",
+    "Décris sujet principal, espace négatif, contraste, arrière-plan et recadrages mobile/bureau. Prévois une version sans texte intégré afin de garder le titre accessible en HTML. Donne une variante sobre et une variante narrative, avec critères de sélection. Indique un point de repère à conserver dans les deux cadrages. Explique comment vérifier la composition avec le vrai titre et le bouton de la page.",
+    "## Deux cadrages pour un atelier de céramique\nLe message « Façonnez votre première tasse » est ajouté en HTML. Le geste essentiel est le contact des doigts avec le bord de la tasse.\n- Bureau, 1 600 × 900 px : placer la tasse à droite, vers les trois quarts de la largeur. Laisser le côté gauche calme, sans outils derrière le titre.\n- Mobile, 800 × 1 000 px : resserrer le cadre sur les mains et la tasse. Placer le texte au-dessus de la photo si le titre occupe trois lignes.\nContrôle : superposer le vrai bouton dans les deux maquettes et vérifier que les doigts restent visibles. Si un recadrage centré coupe la tasse, livrer un second cadrage plutôt que de réduire la taille du texte.",
     "Préparez les deux recadrages dès le brief.",
     "Placer le texte essentiel dans l’image."
   ],

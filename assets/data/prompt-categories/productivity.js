@@ -24,9 +24,9 @@ export default drafts('productivity',[
   ],
   [
     "plan-execution-projet",
-    "Planifier l’exécution d’un projet",
+    "Prompt IA pour la gestion de projet : planifier l’exécution",
     "Plan projet",
-    "Transformer un objectif en étapes avec dépendances et responsables.",
+    "Transformer un objectif en étapes, dépendances et responsables, avec des points de vérification.",
     "OBJECTIF|LIVRABLES|RESSOURCES|ECHEANCE",
     "Décompose les lots, repère chemin critique, validations et risques. Estime les durées comme hypothèses si elles ne sont pas fournies. Prévois marge, suivi et critères de fin. Signale l’incompatibilité éventuelle entre périmètre, ressources et date au lieu de produire un calendrier irréaliste.",
     "## Projet fictif : atelier public\nLots : programme validé → lieu confirmé → inscription → communication → organisation.\nLa communication dépend des modalités ; ne pas annoncer une date encore incertaine.\nSuivi : tableau lot, responsable, entrée nécessaire et preuve de fin.\nMarge : réserver du temps pour validation et imprévus. Les durées doivent être estimées avec les personnes concernées ; le planning ne crée pas une capacité supplémentaire.",
@@ -90,12 +90,12 @@ export default drafts('productivity',[
   ],
   [
     "organisation-budget-personnel",
-    "Organiser un budget personnel",
+    "Organiser un budget mensuel et les dépenses annuelles",
     "Budget",
-    "Classer recettes et dépenses sans demander d’informations bancaires identifiantes.",
+    "Calculer ce qui reste après les charges et les dépenses irrégulières.",
     "REVENUS AGREGES|DEPENSES|PERIODE|OBJECTIF",
-    "Propose catégories, calendrier de suivi et écarts à examiner. Distingue dépenses fixes, variables et ponctuelles. Utilise les montants fournis uniquement ; ne recommande pas de produit financier. Signale les postes manquants et prépare des scénarios ajustables, sans jugement sur la personne.",
-    "## Budget fictif mensuel\nRevenu : 8 000 unités ; dépenses connues : 6 500 ; reste apparent : 1 500.\nAvant conclusion : vérifier dépenses annuelles, dettes éventuelles et variations de revenu.\nSuivi : montant prévu, réel et raison d’écart.\nCe tableau organise des informations ; il n’est pas un conseil d’investissement et ne justifie pas une dépense sur le seul reste apparent. Aucune donnée bancaire réelle n’est nécessaire.",
+    "Propose catégories, calendrier de suivi et écarts à examiner. Distingue dépenses fixes, variables et ponctuelles. Utilise les montants fournis uniquement ; ne recommande pas de produit financier. Signale les postes manquants et prépare des scénarios ajustables, sans jugement sur la personne. Montre le détail des calculs et explique comment ajuster une provision si la prochaine échéance arrive dans moins d’un an. Utilise uniquement des montants agrégés.",
+    "## Budget fictif sur un mois\nUn ménage reçoit 8 000 unités et prévoit 6 500 de dépenses courantes. Il reste 1 500 avant les dépenses annuelles.\n- Assurance de 1 200 à régler dans quatre mois, avec 400 déjà réservés. Il manque 800, soit 200 par mois jusqu’à l’échéance.\n- Entretien de 600 prévu dans six mois, sans réserve. Prévoir 100 par mois.\n- Solde prévisionnel du mois : 1 500 − 200 − 100 = 1 200 unités.\nSi les courses dépassent la prévision de 150, le solde révisé passe à 1 050. Vérifier que l’assurance et l’entretien ne figurent pas déjà dans les 6 500. Ce calcul illustre une méthode de suivi et ne nécessite aucun relevé bancaire.",
     "Ajoutez les dépenses irrégulières.",
     "Considérer un mois comme représentatif de toute l’année."
   ],

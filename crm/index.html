@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/crm/assets/crm-intelligence.css">
   <link rel="stylesheet" href="/crm/assets/crm-ux.css?v=20261015">
   <link rel="stylesheet" href="/crm/assets/crm-presence.css?v=20261016-presence">
+  <link rel="stylesheet" href="/crm/assets/crm-polish.css?v=20261118-organized">
 </head>
 <body>
   <a class="skip-link" href="#appContent">Skip to CRM content</a>
@@ -29,6 +30,11 @@
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 19v1h16v-1"/></symbol>
     <symbol id="icon-file" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6zM14 2v5h5M9 12h6M9 16h6"/></symbol>
     <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9"/></symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M6.4 3h3.1l1.5 3.9-2 1.4a12.4 12.4 0 0 0 6.7 6.7l1.4-2 3.9 1.5v3.1A2.3 2.3 0 0 1 18.6 20 16.6 16.6 0 0 1 4 5.4 2.3 2.3 0 0 1 6.4 3Z"/></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4.5 7.5 7.5 5.6 7.5-5.6"/></symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="18.8" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M3 6h18M6.5 12h11M10 18h4"/></symbol>
     <symbol id="icon-ai" viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 0-4 4v1a4 4 0 0 0-3 3.87A4 4 0 0 0 8 15.74V17a4 4 0 0 0 8 0v-1.26a4 4 0 0 0 3-3.87A4 4 0 0 0 16 8V7a4 4 0 0 0-4-4Z"/><path d="M9 10h6M12 7v10M8 14h8"/></symbol>
   </svg>
   <div class="app-shell">
@@ -51,12 +57,14 @@
   <button class="modal-backdrop" id="modalBackdrop" type="button" aria-label="Close dialog" aria-hidden="true" tabindex="-1"></button>
   <section class="modal" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true"></section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/crm/assets/crm-taxonomy.js" defer></script>
   <script src="/crm/assets/crm-data-transfer.js" defer></script>
   <script src="/crm/assets/crm-presence.js?v=20261016-presence" defer></script>
   <script src="/crm/assets/crm-discovery-options.js" defer></script>
   <script src="/crm/assets/crm-discovery.js" defer></script>
   <script src="/crm/assets/crm-intelligence.js" defer></script>
-  <script src="/crm/assets/crm.js" defer></script>
+  <script src="/crm/assets/crm-classification-ui.js" defer></script>
+  <script src="/crm/assets/crm.js?v=20261118-organized" defer></script>
   <script src="/crm/assets/crm-ux.js?v=20261015" defer></script>
 </body>
 </html>

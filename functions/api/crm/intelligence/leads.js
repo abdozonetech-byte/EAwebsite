@@ -1,3 +1,4 @@
+import { classificationFilters } from "../../../_lib/crm-classification.js";
 import { ANALYSIS_STATUSES, cleanIntelligenceText, mapIntelligenceRow } from "../../../_lib/lead-intelligence.js";
 import { requireCrmApi } from "../../../_lib/crm-api.js";
 import { json } from "../../../_lib/http.js";
@@ -20,18 +21,18 @@ export async function onRequest(context) {
     const query = searchTerm(url.searchParams.get("search"));
     const sort = cleanIntelligenceText(url.searchParams.get("sort"), 40);
     const minOpportunity = Number.parseInt(url.searchParams.get("minOpportunityScore") || "", 10);
-    const search = { select: "*", order: sort === "opportunity_desc" ? "opportunity_score.desc.nullslast,created_at.desc" : sort === "recent_analysis" ? "analysis_updated_at.desc.nullslast" : "created_at.desc" };
+    const search = { select: "*", order: sort === "opportunity_desc" ? "opportunity_score.desc.nullslast,created_at.desc,id.asc" : sort === "recent_analysis" ? "analysis_updated_at.desc.nullslast,id.asc" : "created_at.desc,id.asc" };
     if (analysisStatus && analysisStatus !== "all" && ANALYSIS_STATUSES.has(analysisStatus)) search.analysis_status = `eq.${analysisStatus}`;
-    if (category && category !== "all") search.business_sector = `eq.${category}`;
+    classificationFilters(url.searchParams, search, "category");
     locationFilters(url.searchParams, search);
     if (Number.isFinite(minOpportunity) && minOpportunity >= 0 && minOpportunity <= 100) search.opportunity_score = `gte.${minOpportunity}`;
     if (query) {
       const pattern = `*${query}*`;
-      search.or = `(full_name.ilike.${pattern},company_name.ilike.${pattern},city.ilike.${pattern},business_sector.ilike.${pattern})`;
+      search.or = `(full_name.ilike.${pattern},company_name.ilike.${pattern},city.ilike.${pattern},business_sector.ilike.${pattern},classification_search.ilike.${pattern})`;
     }
     const [{ rows, total }, statusRows] = await Promise.all([
       supabaseFetchPage(context.env, "lead_intelligence_overview", { search }, (page - 1) * pageSize, pageSize),
-      supabaseFetchAll(context.env, "lead_intelligence_overview", { search: { select: "analysis_status,opportunity_score", order: "created_at.desc" } }, 1000, 20000),
+      supabaseFetchAll(context.env, "lead_intelligence_overview", { search: { select: "analysis_status,opportunity_score", order: "created_at.desc,id.asc" } }, 1000, 20000),
     ]);
     const summary = { total: statusRows.length, notAnalyzed: 0, queued: 0, processing: 0, completed: 0, failed: 0, highOpportunity: 0 };
     for (const row of statusRows) {
